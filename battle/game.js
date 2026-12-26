@@ -10,8 +10,13 @@ const U={flash:{value:new T.Vector4(0,-9,0,0)},time:{value:0}};
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 /* ---------- sound, all synthesised ---------- */
-let ac,master,noiseBuf;
-function audio(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=$('snd').checked?.5:0;master.connect(ac.destination);
+let ac,master,noiseBuf;const VOL=1.1;
+let keep;
+// iPhones mute web sound in silent mode unless the page says it is playing media
+function unmute(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  if(!TOUCH)return;try{if(!keep){const n=4000,b=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
+    let t='';const u=new Uint8Array(b.buffer);for(const c of u)t+=String.fromCharCode(c);keep=new Audio('data:audio/wav;base64,'+btoa(t));keep.loop=true;keep.setAttribute('playsinline','')}if(keep.paused)keep.play()?.catch?.(()=>{})}catch{}}
+function audio(){if($('snd').checked)unmute();if(ac){if(ac.state!=='running')ac.resume?.()?.catch?.(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=$('snd').checked?VOL:0;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;master.connect(cp).connect(ac.destination);ac.resume?.()?.catch?.(()=>{});
   noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{}}
 function tone(f,t,v=.3,type='square',f2=f,del=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(master);o.start(n);o.stop(n+t)}
 function hiss(t,v=.4,f=1800,q=.7,f2=f,del=0){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+del;s.buffer=noiseBuf;b.type='bandpass';b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(Math.max(40,f2),n+t);b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(master);s.start(n,Math.random()*.5);s.stop(n+t)}
@@ -277,7 +282,7 @@ function controls(){
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv&&P.locked)pause();P.locked=document.pointerLockElement===cv});
   addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pause()});document.addEventListener('visibilitychange',()=>document.hidden&&pause());
   $('pause').onclick=pause;$('next').onclick=closeShop;$('res').onclick=()=>{audio();menu(false);state='play'};$('quit').onclick=()=>toMenu();
-  $('sens').value=sens=store.get('tib-sens',1);$('sens').oninput=e=>{sens=+e.target.value;store.set('tib-sens',sens)};$('snd').checked=store.get('tib-snd',true);$('snd').onchange=e=>{store.set('tib-snd',e.target.checked);if(master)master.gain.value=e.target.checked?.5:0};
+  $('sens').value=sens=store.get('tib-sens',1);$('sens').oninput=e=>{sens=+e.target.value;store.set('tib-sens',sens)};$('snd').checked=store.get('tib-snd',true);$('snd').onchange=e=>{const on=e.target.checked;store.set('tib-snd',on);audio();if(master)master.gain.value=on?VOL:0;if(on)SFX.wave();else keep?.pause()};for(const t of['touchend','click'])addEventListener(t,()=>{if(ac||t==='click')audio()},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){keep?.pause();ac?.suspend?.()?.catch?.(()=>{})}else ac?.resume?.()?.catch?.(()=>{})});
   for(const b of $('go').children)b.onclick=()=>start(+b.dataset.d)}
 const HOW=TOUCH?'Left thumb moves, push it far to run. Right thumb looks. The Fire button aims too when you drag it. Turn your phone sideways for a wider view.':'W A S D to move, Shift to run, Space to jump. Mouse aims, right button zooms. R loads, G throws a bomb, C uses catnip, 1 to 4 change weapons, P pauses.';
 function menu(on){$('menu').hidden=!on;$('play').hidden=on&&state!=='pause';$('pads').hidden=!TOUCH}
@@ -343,6 +348,6 @@ async function boot(){let got=0;const on=n=>{got+=n;$('bar').firstChild.style.wi
   for(const[k,x,z,y]of[['tin',-.86,1.27,.4],['vet',-.8,1.22,.2],['tin',-.72,1.27,-.2]]){const e=new Toy(k,x,z);e.g.position.copy(e.pos);e.g.rotation.y=y;e.shd.position.set(x,FLOOR+.0015,z);enemies.push(e)}
   size();new ResizeObserver(size).observe(cv);$('ld').hidden=true;toMenu();requestAnimationFrame(loop)}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());
-window.__g={cat,catIn,catnip,openShop,closeShop,buy,SHOP,RIB,LINES,SLABS,floorAt,enemies,scene:()=>scene,cam:()=>cam,rosie:()=>cat.m,bombs,drops,P,inp,shots,sim,aim,draw,start,spawn,nav:()=>nav,at,blocked,WEP,runFlow,callPlanes,equip,throwBomb,get s(){return{state,wave,score,kills,time,left:toSpawn.length}},setWave(n){wave=n}};
+window.__g={snd:()=>({ac,master,keep}),cat,catIn,catnip,openShop,closeShop,buy,SHOP,RIB,LINES,SLABS,floorAt,enemies,scene:()=>scene,cam:()=>cam,rosie:()=>cat.m,bombs,drops,P,inp,shots,sim,aim,draw,start,spawn,nav:()=>nav,at,blocked,WEP,runFlow,callPlanes,equip,throwBomb,get s(){return{state,wave,score,kills,time,left:toSpawn.length}},setWave(n){wave=n}};
 boot().catch(e=>{console.error(e);$('lt').textContent='The game could not load on this device. Reload to try again.'});
 }
