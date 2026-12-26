@@ -10,3 +10,7 @@ Open `index.html` in any modern browser. Everything is packed into that one file
 - **Plan**: floor plan with dimensions, good to about an inch
 
 Built with [three.js](https://threejs.org) r128 (MIT license).
+
+## Two inch battle
+
+A first-person toy battle set on the same dining room floor, in the [`battle`](battle/) folder. You are two inches tall, fighting waves of wind-up toys. It has touch controls for phones, and keyboard and mouse on a computer. It needs a web server such as GitHub Pages, so opening the file directly won't work.
