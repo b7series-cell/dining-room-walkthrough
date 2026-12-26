@@ -147,28 +147,50 @@ function callPlanes(){if(!P.planes)return;P.planes--;$('air').hidden=!P.planes;b
 let planeG,planeM;
 function updPlanes(dt){for(let i=planesT.length-1;i>=0;i--){const q=planesT[i];q.t+=dt;q.m.position.addScaledVector(q.f,1.9*dt);q.m.position.y=.62-.26*Math.sin(clamp(q.t/3,0,1)*Math.PI);const k=q.m.position.clone().sub(q.c).dot(q.f);if(q.n<3&&k>-.3+q.n*.38){q.n++;const m=bombG();m.position.copy(q.m.position);scene.add(m);bombs.push({m,v:q.f.clone().multiplyScalar(.35),t:.9,mine:true})}if(q.t>3.2){scene.remove(q.m);planesT.splice(i,1)}}}
 function hurt(d,from){if(state!=='play'||P.inv>0)return;P.hp-=d*[.55,1,1.45][diff];P.since=0;SFX.hurt();shake=Math.max(shake,.3);$('hurt').style.opacity=.75;const a=Math.atan2(-(from.x-P.pos.x),-(from.z-P.pos.z));P.hitA=a;P.hitT=1.1;if(P.hp<=0)over()}
-function move(dt){let mx=inp.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=inp.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
+function move(dt){let mx=inp.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=inp.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(inp.lock&&state==='play')mz=1;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
   const jp=inp.jump||(keys[' ']&&!P.jHeld);P.jHeld=!!keys[' '];
   if(P.zip){const z=P.zip,q=z.l;z.t+=dt*1.0/q.len;const w=q.a.clone().lerp(q.b,Math.min(1,z.t));w.y-=Math.sin(Math.min(1,z.t)*Math.PI)*.03;const d=q.b.clone().sub(q.a).setLength(1.0);P.pos.set(w.x,w.y-EYE-.038,w.z);P.vel.set(d.x*.6,0,d.z*.6);inp.jump=false;if(z.t>=1||(jp&&z.t>.08)){P.zip=null;P.gnd=false;P.vel.y=jp?.2:0}return}
   if(P.climb){const b=P.climb,k=1-Math.exp(-dt*14);P.pos.x+=(b.bx-P.pos.x)*k;P.pos.z+=(b.bz-P.pos.z)*k;P.pos.y+=mz*.46*dt;P.vel.set(0,0,0);P.bob+=Math.abs(mz)*dt*11;stepT+=Math.abs(mz)*dt;if(stepT>.28){stepT=0;SFX.step()}inp.jump=false;if(P.pos.y>=b.y-.004){P.climb=null;P.pos.set(b.lx,b.y+.002,b.lz);P.gnd=true}else if(P.pos.y<=FLOOR&&mz<0){P.pos.y=FLOOR;P.climb=null;P.gnd=true}else if(jp){P.climb=null;P.vel.set(b.nx*.3,.15,b.nz*.3);P.gnd=false}return}
   if(jp)for(const l of LINES)if(Math.hypot(P.pos.x-l.a.x,P.pos.z-l.a.z)<.085&&Math.abs(P.pos.y+.137-l.a.y)<.05){P.zip={l,t:.03};inp.jump=false;P.yaw=Math.atan2(-(l.b.x-l.a.x),-(l.b.z-l.a.z));SFX.zip();return}
-  if(mz>.3||mx)for(const b of RIB)if(P.pos.y<b.y-.03&&Math.hypot(P.pos.x-b.bx,P.pos.z-b.bz)<.036){const c=Math.cos(P.yaw),s=Math.sin(P.yaw);if((c*mx-s*mz)*-b.nx+(-s*mx-c*mz)*-b.nz>.35){P.climb=b;return}}
-  const run=(inp.run||keys.shift)&&mz>.5&&!P.adsOn&&!inp.fire,sp=(run?.56:.36)*(P.ads>.5?.55:1)*(1+.1*L('spd')),c=Math.cos(P.yaw),s=Math.sin(P.yaw),tx=(c*mx-s*mz)*sp,tz=(-s*mx-c*mz)*sp,k=1-Math.exp(-dt*(P.gnd?13:3.5));P.vel.x+=(tx-P.vel.x)*k;P.vel.z+=(tz-P.vel.z)*k;P.run=run;
+  if(mz>.3||mx)for(const b of RIB)if(P.pos.y<b.y-.03&&Math.hypot(P.pos.x-b.bx,P.pos.z-b.bz)<(TOUCH||padOn?.062:.036)){const c=Math.cos(P.yaw),s=Math.sin(P.yaw);if((c*mx-s*mz)*-b.nx+(-s*mx-c*mz)*-b.nz>(TOUCH||padOn?.15:.35)){P.climb=b;return}}
+  const run=(inp.run||inp.lock||keys.shift)&&mz>.5&&!P.adsOn&&!inp.fire&&!P.af,sp=(run?.56:.36)*(P.ads>.5?.55:1)*(1+.1*L('spd')),c=Math.cos(P.yaw),s=Math.sin(P.yaw),tx=(c*mx-s*mz)*sp,tz=(-s*mx-c*mz)*sp,k=1-Math.exp(-dt*(P.gnd||P.hop>0?13:3.5));P.hop=(P.hop||0)-dt;P.vel.x+=(tx-P.vel.x)*k;P.vel.z+=(tz-P.vel.z)*k;P.run=run;
   if((inp.jump||keys[' '])&&P.gnd){P.vel.y=.375+.04*L('spd');P.gnd=false;SFX.jump()}inp.jump=false;
   P.vel.y-=GRAV*dt;const step=P.gnd?.013:.004;
   // walk the edge of things: each axis on its own, checked with the body radius
   const can=(x,z)=>{for(const[a,b]of[[RAD,0],[-RAD,0],[0,RAD],[0,-RAD],[.011,.011],[-.011,.011],[.011,-.011],[-.011,-.011]])if(top(x+a,z+b,P.pos.y)>P.pos.y+step+.002)return false;return true};
+  // low things in the way: hop up without a button
+  const want=Math.hypot(tx,tz);if(P.gnd&&P.hop<=0&&want>.12){const ux=tx/want,uz=tz/want;if(!can(P.pos.x+ux*.012,P.pos.z+uz*.012)){let h=0;for(const q of[-.012,0,.012])for(const e of[RAD+.008,RAD+.022])h=Math.max(h,top(P.pos.x+ux*e-uz*q,P.pos.z+uz*e+ux*q,P.pos.y));const up=h-P.pos.y;if(up>.012&&up<.078){P.vel.y=Math.sqrt(2*GRAV*(up+.012));P.gnd=false;P.hop=.5;SFX.jump()}}}
   const nx=P.pos.x+P.vel.x*dt,nz=P.pos.z+P.vel.z*dt;if(can(nx,P.pos.z))P.pos.x=nx;else P.vel.x=0;if(can(P.pos.x,nz))P.pos.z=nz;else P.vel.z=0;
+  if(inp.lock){P.wall=Math.hypot(P.vel.x,P.vel.z)<.08&&P.gnd?(P.wall||0)+dt:0;if(P.wall>.7)unlock()}
   P.pos.y+=P.vel.y*dt;const g=Math.max(FLOOR,ground(P.pos.x,P.pos.z,P.pos.y));if(P.pos.y<=g){if(P.pos.y<g-.0005&&P.gnd)P.pos.y+=(g-P.pos.y)*Math.min(1,dt*18);else P.pos.y=g;P.vel.y=0;P.gnd=true}else if(P.pos.y>g+.006)P.gnd=false;
   const v=Math.hypot(P.vel.x,P.vel.z);if(P.gnd&&v>.05){P.bob+=v*dt*32;stepT+=v*dt;if(stepT>.095){stepT=0;SFX.step()}}}
+const opt={auto:TOUCH,turn:false};let padOn=false,lookIdle=9;
+const angTo=v=>{let y=Math.atan2(-v.x,-v.z)-P.yaw;return[Math.atan2(Math.sin(y),Math.cos(y)),Math.asin(clamp(v.y/v.length(),-1,1))-P.pitch]};
+// picks the toy nearest the crosshair, slows the view over it, follows it a little and fires when lined up
+const RANGE=[2.7,.85,4.5,1.5];let tgtE=null,tgtA=null,dwell=0;
+function assist(dt){lookIdle+=dt;P.af=false;P.slow=1;const help=TOUCH||padOn;if(!help){tgtE=null;return}
+  const o=P.eye(),f=forward();let b=null,bs=9,near=null,nd=2.6;
+  for(const e of enemies){const m=e.mid(),d=m.clone().sub(o),D=d.length();if(D>3.2)continue;const a=d.angleTo(f),s=a-e.r/D*.8;if((s<.24&&s<bs)||(D<nd&&opt.turn)){if(blocked(o,m))continue;if(s<.24&&s<bs){bs=s;b={e,d,D,a}}if(D<nd){nd=D;near={e,d}}}}
+  if(opt.turn&&lookIdle>.35&&near&&!P.zip){const[y,p]=angTo(near.d);P.yaw+=clamp(y*5,-2.8,2.8)*dt;P.pitch+=clamp(p*5,-1.8,1.8)*dt}
+  else if(opt.turn&&lookIdle>.35&&!P.climb&&!P.zip){P.yaw-=inp.x*1.7*dt;P.pitch*=Math.exp(-dt*2)}
+  if(!b){tgtE=null;dwell=0;return}
+  const size=b.e.r/b.D,[y,p]=angTo(b.d),busy=inp.fire||P.adsOn||P.kick>.2,moving=Math.hypot(inp.x,inp.y)>.15||lookIdle<.25;
+  P.slow=b.a<size*1.3+.02?.5:b.a<size*2+.07?.72:1;
+  // follow: cancel most of the drift between you and the toy
+  if(tgtE===b.e&&tgtA&&moving&&b.a<size*2+.09){const wy=Math.atan2(-b.d.x,-b.d.z),wp=Math.asin(b.d.y/b.D);let dy=wy-tgtA[0];dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=clamp(dy,-.06,.06)*.6;P.pitch+=clamp(wp-tgtA[1],-.05,.05)*.6}
+  const reach=busy?.17:.1;if(b.a<reach+size&&(busy||moving)){const k=1-Math.exp(-dt*(busy?5.5:2.2));P.yaw+=y*k;P.pitch+=p*k}
+  tgtE=b.e;tgtA=[Math.atan2(-b.d.x,-b.d.z),Math.asin(b.d.y/b.D)];
+  if(!opt.auto)return;const w=WEP[P.w];let lined=b.a<Math.max(size*1.05,.02)&&b.D<RANGE[P.w]&&(!w.scope||P.ads>.8);
+  if(lined&&cat.on)for(const q of cat.spheres){const c=q.p.clone().sub(o),t=c.dot(f);if(t>0&&t<b.D+.05&&c.lengthSq()-t*t<(q.r+.02)**2)lined=false}
+  dwell=lined?dwell+dt:0;if(dwell>.07){P.af=true;P.seen=0;if(!inp.fire)shoot()}}
 function player(dt){const w=WEP[P.w];P.cool-=dt;P.nc=(P.nc||0)-dt;P.eq=Math.max(0,(P.eq||0)-dt);P.inv=(P.inv||0)-dt;P.since+=dt;if(P.since>4&&P.hp<P.max)P.hp=Math.min(P.max,P.hp+32*dt);
+  P.seen=(P.seen||0)+dt;if(inp.fire)P.seen=0;if((TOUCH||padOn)&&!P.rel&&P.seen>1.6&&P.am[P.w].m<=w.mag*.6)reload();
   if(P.rel>0){P.rel-=dt;if(P.rel<=0){P.rel=0;const a=P.am[P.w],n=Math.min(w.mag-a.m,a.r);a.m+=n;a.r-=n;hudGun()}}
   P.ads+=((P.adsOn&&!P.rel?1:0)-P.ads)*(1-Math.exp(-dt*14));P.kick*=Math.exp(-dt*13);
   if(inp.fire){if(w.auto||!inp.held){inp.held=true;shoot()}}else inp.held=false;
-  // light aim help for thumbs
-  if(TOUCH&&(inp.fire||P.adsOn)){const o=P.eye(),f=forward();let b=null,bd=.11;for(const e of enemies){const d=e.mid().sub(o),D=d.length();d.normalize();const a=Math.acos(clamp(d.dot(f),-1,1));if(a<bd&&D<3&&!blocked(o,e.mid())){bd=a;b=d}}if(b){const ty=Math.atan2(-b.x,-b.z),tp=Math.asin(b.y),k=1-Math.exp(-dt*3.6);let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*k;P.pitch+=(tp-P.pitch)*k}}
+  assist(dt);
   move(dt);const px=P.pos.x,pz=P.pos.z;P.plat=P.pos.y<.3?null:px<-2.3&&pz>1.05?'dresser':pz<-.32?'cabinet':px<-1.05&&pz>2.6?'chair':pz>1.95?'recliner':null;
-  let hint='';if(!P.climb&&!P.zip){for(const l of LINES)if(Math.hypot(px-l.a.x,pz-l.a.z)<.085&&Math.abs(P.pos.y+.137-l.a.y)<.05)hint='Jump to ride the lights';for(const b of RIB)if(P.pos.y<b.y-.05&&Math.hypot(px-b.bx,pz-b.bz)<.11)hint='Walk into the ribbon to climb'}if(hint!==P.hint){P.hint=hint;$('hint').textContent=hint}
+  let hint='';if(!P.climb&&!P.zip){for(const l of LINES)if(Math.hypot(px-l.a.x,pz-l.a.z)<.085&&Math.abs(P.pos.y+.137-l.a.y)<.05)hint=TOUCH&&!padOn?'Tap Ride to take the lights':'Jump to ride the lights';for(const b of RIB)if(P.pos.y<b.y-.05&&Math.hypot(px-b.bx,pz-b.bz)<.11)hint='Walk into the ribbon to climb'}if(hint!==P.hint){P.hint=hint;$('hint').textContent=hint;const j=$('jump'),z=hint.includes('lights');j.textContent=z?'Ride':'Jump';j.classList.toggle('on',z)}
   for(let i=drops.length-1;i>=0;i--){const q=drops[i];q.t-=dt;q.m.rotation.y+=dt*2;q.m.position.y=q.y+.022+Math.sin(time*3+i)*.004;const d=Math.hypot(q.m.position.x-P.pos.x,q.m.position.z-P.pos.z);if(d<.055&&Math.abs(q.y-P.pos.y)<.08){SFX.get();if(q.k==='ammo'){P.am.forEach((a,j)=>a.r=Math.min(WEP[j].res,a.r+WEP[j].mag*2));P.bombs=Math.min(5+L('bomb'),P.bombs+1);pop('Ammo and a bomb')}else{P.hp=P.max;pop('Gumdrop: full health')}hudGun();q.t=0}if(q.t<=0){scene.remove(q.m);drops.splice(i,1)}}}
 const drops=[];
 function drop(p,k){const m=MD.build(k==='ammo'?MD.battery():MD.gumdrop(['#3fb56c','#d8432f','#e0a020'][Math.random()*3|0]),MT);const y=floorAt(p.x,p.z,p.y+.03);m.position.set(p.x,y+.022,p.z);scene.add(m);const h=shadow(.016);h.position.y=-.02;m.add(h);drops.push({m,k,t:25,y})}
@@ -244,7 +266,7 @@ const hudNip=()=>{$('nip').hidden=P.nip<1;$('nip').textContent='Catnip '+P.nip};
 
 /* ---------- workshop ---------- */
 const cost=u=>Math.round(u.c*(u.m>20?1:1+.55*L(u.k))/5)*5;
-function openShop(){state='shop';inp.fire=false;inp.x=inp.y=0;document.exitPointerLock?.();$('shop').hidden=false;$('pads').hidden=true;drawShop()}
+function openShop(){state='shop';unlock();inp.fire=false;inp.x=inp.y=0;document.exitPointerLock?.();$('shop').hidden=false;$('pads').hidden=true;drawShop()}
 function drawShop(){$('coins').textContent=P.coins.toLocaleString();$('next').textContent='Start wave '+(wave+1);const g=$('goods');g.replaceChildren(...SHOP.map(u=>{const l=L(u.k),full=l>=u.m,c=cost(u),b=document.createElement('button'),a=(t,x)=>{const e=document.createElement(t);e.textContent=x;b.append(e)};b.id='buy-'+u.k;a('strong',u.n);a('span',u.d);a('em',full?'Done':c+(u.m<20&&l?'  (level '+l+')':''));b.disabled=full||P.coins<c;b.onclick=()=>buy(u);return b}))}
 function buy(u){const c=cost(u);if(P.coins<c||L(u.k)>=u.m)return;P.coins-=c;P.up[u.k]=L(u.k)+1;SFX.get();if(u.k==='hp'){P.max+=25;P.hp=P.max}if(u.k==='bomb')P.bombs=Math.min(5+L('bomb'),P.bombs+2);if(u.k==='nip')P.nip++;if(u.k==='plane'){P.planes++;$('air').hidden=false}if(u.k==='gun'){P.am[3]={m:3,r:15};P.w=0;equip(3)}hudGun();hudNip();drawShop()}
 function closeShop(){if(state!=='shop')return;$('shop').hidden=true;$('pads').hidden=!TOUCH;state='play';breakT=0;audio();nextWave();cv.focus({preventScroll:true})}
@@ -265,30 +287,49 @@ function drawView(dt){const w=WEP[P.w],a=P.ads;view.g.forEach((m,i)=>m.visible=i
 
 /* ---------- controls ---------- */
 let sens=1;const look=(dx,dy,k)=>{const z=1+P.ads*(WEP[P.w].zoom-1)*.8;P.yaw-=dx*k*sens/z;P.pitch=clamp(P.pitch-dy*k*sens/z,-1.4,1.4)};
+const unlock=()=>{inp.lock=false;P.wall=0;$('stick').classList.remove('lock')};
+// thumbs: small moves are fine aim, quick flicks turn further
+function lookT(dx,dy){if(!dx&&!dy)return;lookIdle=0;const q=Math.hypot(dx,dy),g=.0054*(1+1.1*clamp((q-5)/16,0,1))*(P.slow||1);look(dx,dy*.85,g)}
 function controls(){
-  let sid=null,sx=0,sy=0;const lookP=new Map(),st=$('stick'),kn=st.firstChild;
+  let sid=null,sx=0,sy=0,full=0;const lookP=new Map(),st=$('stick'),kn=st.firstChild;
   cv.addEventListener('pointerdown',e=>{if(state!=='play')return;audio();if(e.pointerType==='mouse'){try{const p=cv.requestPointerLock?.();p?.catch?.(()=>{})}catch{}if(e.button===2)P.adsOn=true;else inp.fire=true;lookP.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture?.(e.pointerId);return}
-    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}if(e.clientX<innerWidth*.45&&sid===null){sid=e.pointerId;sx=e.clientX;sy=e.clientY;st.style.left=sx+'px';st.style.top=sy+'px';st.style.bottom='auto'}else lookP.set(e.pointerId,[e.clientX,e.clientY])});
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}if(e.clientX<innerWidth*.48&&sid===null){unlock();full=0;sid=e.pointerId;sx=e.clientX;sy=e.clientY;st.classList.add('held');st.style.left=sx+'px';st.style.top=sy+'px';st.style.bottom='auto'}else lookP.set(e.pointerId,[e.clientX,e.clientY])});
   addEventListener('pointermove',e=>{if(state!=='play')return;if(e.pointerType==='mouse'){if(document.pointerLockElement===cv)look(e.movementX,e.movementY,.0024);else{const l=lookP.get('m')||[e.clientX,e.clientY];look(e.clientX-l[0],e.clientY-l[1],.0042);lookP.set('m',[e.clientX,e.clientY])}return}
-    if(e.pointerId===sid){let x=(e.clientX-sx)/50,y=(e.clientY-sy)/50;const l=Math.hypot(x,y);inp.run=l>1.25&&y<-.8;if(l>1){x/=l;y/=l}inp.x=x;inp.y=-y;kn.style.transform=`translate(${x*42}px,${y*42}px)`;return}const l=lookP.get(e.pointerId);if(l){look(e.clientX-l[0],e.clientY-l[1],.0062);l[0]=e.clientX;l[1]=e.clientY}});
-  const up=e=>{if(e.pointerType==='mouse'){if(e.button===2)P.adsOn=false;else inp.fire=false;return}if(e.pointerId===sid){sid=null;inp.x=inp.y=0;inp.run=false;kn.style.transform='';st.style.left=st.style.top=st.style.bottom=''}lookP.delete(e.pointerId);if(fid===e.pointerId){fid=null;inp.fire=false;$('fire').classList.remove('on')}};
+    if(e.pointerId===sid){const R=58;let dx=e.clientX-sx,dy=e.clientY-sy,l=Math.hypot(dx,dy);
+      // the stick follows a thumb that wanders off, except straight up, which is the run lock
+      if(l>R*1.35&&!(dy<-R&&Math.abs(dx)<-dy*.6)){const q=(l-R*1.35)/l;sx+=dx*q;sy+=dy*q;st.style.left=sx+'px';st.style.top=sy+'px';dx=e.clientX-sx;dy=e.clientY-sy;l=Math.hypot(dx,dy)}
+      const m=clamp((l/R-.16)/.72,0,1);let a=Math.atan2(dx,-dy);if(Math.abs(a)<.2)a=0;else if(Math.abs(a)<.4)a=Math.sign(a)*(Math.abs(a)-.2)*2;
+      inp.x=Math.sin(a)*m;inp.y=Math.cos(a)*m;inp.run=m>.97&&Math.abs(a)<.75;full=dy<-R*1.55&&Math.abs(dx)<-dy*.6;st.classList.toggle('lock',!!full);const v=Math.min(l,46)/(l||1);kn.style.transform=`translate(${dx*v}px,${dy*v}px)`;return}const l=lookP.get(e.pointerId);if(l){lookT(e.clientX-l[0],e.clientY-l[1]);l[0]=e.clientX;l[1]=e.clientY}});
+  const up=e=>{if(e.pointerType==='mouse'){if(e.button===2)P.adsOn=false;else inp.fire=false;return}if(e.pointerId===sid){sid=null;inp.x=inp.y=0;inp.run=false;kn.style.transform='';st.classList.remove('held');if(full&&state==='play'&&e.type==='pointerup'){inp.lock=true;pop('Running. Touch the left side to stop.')}else unlock();full=0;st.style.left=st.style.top=st.style.bottom=''}lookP.delete(e.pointerId);if(fid===e.pointerId){fid=null;inp.fire=false;$('fire').classList.remove('on')}};
   let fid=null;addEventListener('pointerup',up);addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
   // the fire button also steers, so one thumb can shoot and aim
   $('fire').addEventListener('pointerdown',e=>{e.preventDefault();audio();fid=e.pointerId;inp.fire=true;$('fire').classList.add('on');lookP.set(e.pointerId,[e.clientX,e.clientY])});
   const tap=(i,f)=>$(i).addEventListener('pointerdown',e=>{e.preventDefault();audio();if(state==='play')f();lookP.set(e.pointerId,[e.clientX,e.clientY])});
-  tap('jump',()=>inp.jump=true);tap('rel',reload);tap('nade',throwBomb);tap('swap',()=>equip((P.w+1)%gunsN()));tap('nip',catnip);tap('ads',()=>{P.adsOn=!P.adsOn;$('ads').classList.toggle('on',P.adsOn)});tap('air',callPlanes);
+  tap('jump',()=>inp.jump=true);$('gun').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')reload()});tap('nade',throwBomb);tap('swap',()=>equip((P.w+1)%gunsN()));tap('nip',catnip);tap('ads',()=>{P.adsOn=!P.adsOn;$('ads').classList.toggle('on',P.adsOn)});tap('air',callPlanes);
   addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state==='play'){if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();if(!keys[k]){if(k==='r')reload();if(k==='g')throwBomb();if(k==='f')callPlanes();if(k==='q')equip((P.w+1)%gunsN());if(k==='c')catnip();if('1234'.includes(k)&&+k<=gunsN())equip(+k-1);if(k==='p'||k==='escape')pause()}}keys[k]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
   cv.addEventListener('wheel',e=>{e.preventDefault();if(state==='play'&&!P.eq)equip((P.w+(e.deltaY>0?1:gunsN()-1))%gunsN())},{passive:false});
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv&&P.locked)pause();P.locked=document.pointerLockElement===cv});
   addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pause()});document.addEventListener('visibilitychange',()=>document.hidden&&pause());
   $('pause').onclick=pause;$('next').onclick=closeShop;$('res').onclick=()=>{audio();menu(false);state='play'};$('quit').onclick=()=>toMenu();
   $('sens').value=sens=store.get('tib-sens',1);$('sens').oninput=e=>{sens=+e.target.value;store.set('tib-sens',sens)};$('snd').checked=store.get('tib-snd',true);$('snd').onchange=e=>{const on=e.target.checked;store.set('tib-snd',on);audio();if(master)master.gain.value=on?VOL:0;if(on)SFX.wave();else keep?.pause()};for(const t of['touchend','click'])addEventListener(t,()=>{if(ac||t==='click')audio()},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){keep?.pause();ac?.suspend?.()?.catch?.(()=>{})}else ac?.resume?.()?.catch?.(()=>{})});
+  for(const[k,d]of[['auto',TOUCH],['turn',false]]){$(k).checked=opt[k]=store.get('tib-'+k,d);$(k).onchange=e=>{opt[k]=e.target.checked;store.set('tib-'+k,opt[k])}}
+  for(const e of document.querySelectorAll('.tonly'))e.hidden=!TOUCH;
   for(const b of $('go').children)b.onclick=()=>start(+b.dataset.d)}
-const HOW=TOUCH?'Left thumb moves, push it far to run. Right thumb looks. The Fire button aims too when you drag it. Turn your phone sideways for a wider view.':'W A S D to move, Shift to run, Space to jump. Mouse aims, right button zooms. R loads, G throws a bomb, C uses catnip, 1 to 4 change weapons, P pauses.';
+/* ---------- game controllers ---------- */
+let was=[];
+function pads(dt){let g=null;try{for(const q of navigator.getGamepads?.()||[])if(q&&q.connected&&q.axes.length>=2){g=q;break}}catch{}
+  if(!g){if(padOn){padOn=false;document.body.classList.remove('padon');inp.x=inp.y=0;inp.fire=false;P.adsOn=false;if(state==='play')pause()}return}
+  const dz=(x,y)=>{const l=Math.hypot(x,y);if(l<.16)return[0,0];const k=Math.min(1,(l-.16)/.78)/l;return[x*k,y*k]},[mx,my]=dz(g.axes[0],g.axes[1]),[lx,ly]=dz(g.axes[2]||0,g.axes[3]||0),B=i=>{const b=g.buttons[i];return!!b&&(b.pressed||b.value>.35)},hit=i=>B(i)&&!was[i];
+  const any=g.buttons.some((_,i)=>B(i))||mx||my||lx||ly;if(any&&!padOn){padOn=true;document.body.classList.add('padon');for(const e of document.querySelectorAll('.tonly'))e.hidden=false}
+  if(padOn){if(state==='play'){inp.x=mx;inp.y=-my;if(hit(10))inp.pr=!inp.pr;if(-my<.5)inp.pr=false;inp.run=inp.pr;const q=v=>v*Math.abs(v)*.65+v*.35;if(lx||ly){lookIdle=0;look(q(lx)*3.3*dt*(P.slow||1),q(ly)*2.3*dt*(P.slow||1),1)}
+      inp.fire=B(7);if(P.adsOn!==B(6)&&(B(6)||was[6]))P.adsOn=B(6);if(hit(0))inp.jump=true;if(hit(1))catnip();if(hit(2))reload();if(hit(3))equip((P.w+1)%gunsN());if(hit(5))throwBomb();if(hit(4)||hit(12))callPlanes();if(hit(9))pause()}
+    else{const l=[...document.querySelectorAll(state==='shop'?'#shop button':'#menu button')].filter(b=>b.offsetParent&&!b.disabled);let i=l.indexOf(document.activeElement);const dir=(hit(15)||hit(13)?1:0)-(hit(14)||hit(12)?1:0);if(l.length&&(dir||i<0)){i=i<0?(state==='menu'?Math.min(1,l.length-1):0):(i+dir+l.length)%l.length;l[i].focus()}if(hit(0)&&l[i]){audio();l[i].click()}else if(hit(9)&&state==='pause')$('res').click();else if(hit(9)&&state==='shop')closeShop()}}
+  was=g.buttons.map((_,i)=>B(i))}
+const HOW=TOUCH?'Left thumb moves, right thumb looks. The gun fires by itself when you line up a toy. Push the left stick far up and let go to keep running. Game controllers work too.':'W A S D to move, Shift to run, Space to jump. Mouse aims, right button zooms. R loads, G throws a bomb, C uses catnip, 1 to 4 change weapons, P pauses. Game controllers work too.';
 function menu(on){$('menu').hidden=!on;$('play').hidden=on&&state!=='pause';$('pads').hidden=!TOUCH}
 function toMenu(t='Two inch battle',p="Everyone's asleep. The wind-up toys are not. Hold the dining room floor."){state='menu';$('mt').textContent=t;const b=store.get('tib-best',0);$('mp').textContent=p+(b?' Best score: '+b.toLocaleString()+'.':'');$('go').hidden=false;$('go2').hidden=true;$('how').hidden=false;$('how').textContent=HOW;$('opt').hidden=false;menu(true);$('ban').style.opacity=0}
-function pause(){if(state!=='play')return;state='pause';inp.fire=false;inp.x=inp.y=0;document.exitPointerLock?.();$('mt').textContent='Paused';$('mp').textContent='Wave '+wave+', '+score.toLocaleString()+' points.';$('go').hidden=true;$('go2').hidden=false;menu(true)}
-function over(){const b=store.get('tib-best',0),n=score>b;if(n)store.set('tib-best',score);document.exitPointerLock?.();inp.fire=false;SFX.clank(P.pos);toMenu(n&&b?'New best!':'Toy box closed',`You reached wave ${wave}, broke ${kills} toys and scored ${score.toLocaleString()}.`)}
+function pause(){if(state!=='play')return;state='pause';inp.fire=false;inp.x=inp.y=0;unlock();document.exitPointerLock?.();$('mt').textContent='Paused';$('mp').textContent='Wave '+wave+', '+score.toLocaleString()+' points.';$('go').hidden=true;$('go2').hidden=false;menu(true)}
+function over(){unlock();const b=store.get('tib-best',0),n=score>b;if(n)store.set('tib-best',score);document.exitPointerLock?.();inp.fire=false;SFX.clank(P.pos);toMenu(n&&b?'New best!':'Toy box closed',`You reached wave ${wave}, broke ${kills} toys and scored ${score.toLocaleString()}.`)}
 function clear(){for(const e of[...enemies]){scene.remove(e.g,e.shd)}enemies.length=0;for(const b of bombs)scene.remove(b.m);bombs.length=0;for(const d of drops)scene.remove(d.m);drops.length=0;for(const s of shots){s.on=false;s.m.visible=false}for(const p of planesT)scene.remove(p.m);planesT.length=0;$('boss').hidden=true;$('shop').hidden=true;catOut();cat.due=0;cat.nipT=cat.mad=0}
 function start(d){audio();diff=d;clear();Object.assign(P,{yaw:.25,pitch:0,hp:100,since:9,gnd:true,w:0,cool:0,rel:0,ads:0,adsOn:false,bombs:3,kick:0,streak:0,planes:0,inv:1.5,eq:.3,up:{},max:100,nip:1,coins:0,plat:null,climb:null,zip:null});P.pos.set(-.95,FLOOR,2.25);P.vel.set(0,0,0);P.am=WEP.map(w=>({m:w.mag,r:w.res}));hudNip();score=kills=wave=0;$('air').hidden=true;$('ads').classList.remove('on');$('hurt').style.opacity=0;state='play';menu(false);breakT=0;hudGun();nextWave();cv.focus({preventScroll:true})}
 
@@ -303,7 +344,7 @@ function aim(dt){if(state==='menu'){time+=dt;U.time.value=time;const a=time*.07;
   const w=WEP[P.w],e=P.eye(),b=P.gnd?Math.min(1,Math.hypot(P.vel.x,P.vel.z)*3):0;cam.position.set(e.x,e.y+Math.abs(Math.sin(P.bob))*.0022*b,e.z);cam.rotation.set(P.pitch+rnd(shake,-shake)*.03,P.yaw+rnd(shake,-shake)*.03,rnd(shake,-shake)*.03);const base=cam.aspect<1?84:68,f=2*Math.atan(Math.tan(base*Math.PI/360)/(1+P.ads*(w.zoom-1)))*180/Math.PI+(P.run?4:0);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}}
 function draw(){if(key){const f=state==='menu'?V(-.9,0,1.3):P.pos,g=.004,x=Math.round(f.x/g)*g,z=Math.round(f.z/g)*g;key.position.set(x+.42,f.y+1.1,z-.5);key.target.position.set(x,f.y,z);floorS.position.set(x,FLOOR+.0008,z)}ren.clear();ren.render(scene,cam);if(state!=='menu'){ren.clearDepth();ren.render(vscene,vcam)}}
 let last=0,slow=0,dpr=1,Q=2,key,floorS;
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000||0;last=t;if(window.__hold)return;const dt=Math.min(.045,raw);if(state==='play')sim(dt);aim(dt);draw();
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000||0;last=t;if(window.__hold)return;const dt=Math.min(.045,raw);pads(dt);if(state==='play')sim(dt);aim(dt);draw();
   if(raw>.03&&raw<.3)slow++;else slow=Math.max(0,slow-.6);if(slow>60){slow=0;if(Q===2&&dpr>1.3){dpr=1.25;Q=1.5;size()}else if(Q>=1){Q=.5;ren.shadowMap.enabled=false;key.castShadow=false;floorS.visible=false;for(const k in MT)MT[k].needsUpdate=true}else if(dpr>.85){dpr=Math.max(.85,dpr*.8);size()}}}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;ren.setPixelRatio(dpr);ren.setSize(w,h,false);cam.aspect=vcam.aspect=w/h;cam.updateProjectionMatrix();vcam.updateProjectionMatrix()}
 
@@ -348,6 +389,6 @@ async function boot(){let got=0;const on=n=>{got+=n;$('bar').firstChild.style.wi
   for(const[k,x,z,y]of[['tin',-.86,1.27,.4],['vet',-.8,1.22,.2],['tin',-.72,1.27,-.2]]){const e=new Toy(k,x,z);e.g.position.copy(e.pos);e.g.rotation.y=y;e.shd.position.set(x,FLOOR+.0015,z);enemies.push(e)}
   size();new ResizeObserver(size).observe(cv);$('ld').hidden=true;toMenu();requestAnimationFrame(loop)}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());
-window.__g={snd:()=>({ac,master,keep}),cat,catIn,catnip,openShop,closeShop,buy,SHOP,RIB,LINES,SLABS,floorAt,enemies,scene:()=>scene,cam:()=>cam,rosie:()=>cat.m,bombs,drops,P,inp,shots,sim,aim,draw,start,spawn,nav:()=>nav,at,blocked,WEP,runFlow,callPlanes,equip,throwBomb,get s(){return{state,wave,score,kills,time,left:toSpawn.length}},setWave(n){wave=n}};
+window.__g={opt,pads,assist,snd:()=>({ac,master,keep}),cat,catIn,catnip,openShop,closeShop,buy,SHOP,RIB,LINES,SLABS,floorAt,enemies,scene:()=>scene,cam:()=>cam,rosie:()=>cat.m,bombs,drops,P,inp,shots,sim,aim,draw,start,spawn,nav:()=>nav,at,blocked,WEP,runFlow,callPlanes,equip,throwBomb,get s(){return{state,wave,score,kills,time,left:toSpawn.length}},setWave(n){wave=n}};
 boot().catch(e=>{console.error(e);$('lt').textContent='The game could not load on this device. Reload to try again.'});
 }
