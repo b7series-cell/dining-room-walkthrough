@@ -21,7 +21,8 @@ const S={cash(){for(const[f,d]of[[988,0],[1319,.07],[1760,.14]])tone(f,.28,.2,'t
 for(const[k,v,q]of[['cash',.8],['ding',.55],['bad',.6],['tap',.5],['ratchet',.7],['bump',.95],['plop',.7],['sad',.65],['yum',.6],['growl',.8],['rocket',1],['boost',.7],['honk',.55],['hit',.95],['whoosh',.75],['screech',.7],['scrib',.45]]){const o=S[k];S[k]=()=>{if(!HF.play(k,v))o()}}
 // original beach groove: bass, muted guitar chords, shaker
 const CH=[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,65]],BL=[0,0,7,0,12,7,0,10],LEAD=[76,0,79,76,0,74,72,0,69,0,72,74,0,72,69,0,79,0,81,79,0,76,74,0,71,0,74,76,0,74,71,0];let bt=0,nx=0,mv=1;const hz=n=>440*2**((n-69)/12);
-function music(){if(!ac||ac.state!=='running')return;if(HF.music(mv))return;while(nx<ac.currentTime+.18){if(nx<ac.currentTime)nx=ac.currentTime+.06;const d=nx-ac.currentTime,c=CH[(bt>>4)%4],s=bt%16,v=mv;if(s%2===0)tone(hz(c[0]-24+BL[(s>>1)%8]),.2,.26*v,'triangle',hz(c[0]-24+BL[(s>>1)%8]),d);if(s%4===2)for(const n of c)tone(hz(n),.11,.05*v,'sawtooth',hz(n),d);hiss(.035,(s%4===2?.10:.045)*v,7500,1.2,7500,d);if(s%8===4)hiss(.12,.2*v,1700,.7,900,d);if(s%8===0)tone(120,.14,.4*v,'sine',42,d);const l=LEAD[(bt>>1)%32];if(bt%2===0&&l&&(bt>>6)%2)tone(hz(l),.24,.07*v,'square',hz(l),d);bt++;nx+=.128}}
+const TUNE=false; // no music until the new soundtrack is in
+function music(){if(!ac||ac.state!=='running')return;if(!TUNE){HF.music(0);return}if(HF.music(mv))return;while(nx<ac.currentTime+.18){if(nx<ac.currentTime)nx=ac.currentTime+.06;const d=nx-ac.currentTime,c=CH[(bt>>4)%4],s=bt%16,v=mv;if(s%2===0)tone(hz(c[0]-24+BL[(s>>1)%8]),.2,.26*v,'triangle',hz(c[0]-24+BL[(s>>1)%8]),d);if(s%4===2)for(const n of c)tone(hz(n),.11,.05*v,'sawtooth',hz(n),d);hiss(.035,(s%4===2?.10:.045)*v,7500,1.2,7500,d);if(s%8===4)hiss(.12,.2*v,1700,.7,900,d);if(s%8===0)tone(120,.14,.4*v,'sine',42,d);const l=LEAD[(bt>>1)%32];if(bt%2===0&&l&&(bt>>6)%2)tone(hz(l),.24,.07*v,'square',hz(l),d);bt++;nx+=.128}}
 function engine(v,thr,skid){if(!eng)return;if(HF.engine(v,thr,skid,state==='drive'))return;const n=ac.currentTime,gr=v<9?v/9:v<19?.38+(v-9)/10*.6:v<31?.42+(v-19)/12*.58:.5+(v-31)/26*.6,f=34+gr*78;for(const[o,k]of eng.os)o.frequency.setTargetAtTime(f*k,n,.05);eng.f.frequency.setTargetAtTime(170+gr*700+thr*420,n,.06);eng.g.gain.setTargetAtTime(state==='drive'?.13+.12*thr:0,n,.08);eng.sg.gain.setTargetAtTime(skid*.16,n,.05);eng.wg.gain.setTargetAtTime(state==='drive'?clamp(v/60,0,.35):0,n,.2)}
 
 /* ================= saved progress ================= */
@@ -212,7 +213,7 @@ const SHOTS=[
  {d:BT,s:.15,snd:'whoosh',bl:.5,f(t,k){north(t,60,36);camR([2.35,.42,1.0+k*.35],[.5,.40,1.05+k*.2],34)}},
  {d:BT,s:.15,bl:.4,f(t,k){north(t,20,36);camR([-1.9+k*.3,.95,-3.5],[-.35,.72,-1.7],36)}},
  {d:BT,s:.16,f(t,k){north(t,-20,34);camR([-1.15+k*.25,1.62,-1.75],[-.30,1.20,-.2],30)}},
- {d:3*BT,s:.18,snd:'boost',bl:.35,c:'Meet <b>John.</b>',f(t,k){north(t,-70,36);const p=mix3([3.2,.75,6.4],[-2.6,1.35,5.0],ease(k));camR(p,[0,.85,0],40)}},
+ {d:3*BT,s:.18,snd:'boost',bl:.35,c:'Meet <b>John.</b>',f(t,k){north(t,-70,36);const e=ease(clamp(k/.62,0,1)),p=mix3([2.6,.8,5.6],[-.62,1.36,1.72-.12*k],e);camR(p,mix3([0,.85,0],[-.31,1.235,-.36],e),lerp(40,24,e))}},
  // deals
  {d:2*BT,s:.2,c:'He closes <b>deals.</b>',f(t,k){carL(FR.o,47-t*8,-2.4,-PI/2,8);camL(FR.o,lerp(26,16,ease(k)),lerp(1.5,3.4,k),14.5,33,3.3,-20,52)}},
  {d:BT,s:.2,st:['SOLD','$485,000'],f(t,k){lotShot(4,t,k,1)}},
