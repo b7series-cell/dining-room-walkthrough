@@ -138,9 +138,9 @@ function story(){const big=[],put=(g,x,z,ry=0)=>{const b=TOWN.bake((()=>{const h
   {const[x,z]=P(31,-118);put(X.pizzeria(),x,z,-PI/2);rect(-9,-5.5,9,5.5,x,z,-PI/2);clear.push([x,z,24]);door('pizza',x,z);pools.push([x-13,z,24,1.0,.55,.22],[x-6,z-4,12,1,.25,.12]);PLACES.pizza.z=z;pave(x-14,z,13,26)}
   {const x=-841,z=-372;put(X.drug(),x,z,-PI/2);rect(-10,-5.5,10,5.5,x,z,-PI/2);clear.push([x,z,22]);pools.push([x-13,z,20,1,.35,.3]);PLACES.drug.x=snap(-880,z).x+5.2;PLACES.drug.z=z;PLACES.drug.st='S Patrick Dr';pave(x-22,z,30,24)}
   {const x=436,z=-800,a=a1a(z);put(X.reef(),x,z,PI/2);rect(-8.5,-5.5,8.5,5.5,x,z,PI/2);clear.push([x,z,30]);const q=W({x:a.x,z:a.z,y:a.y},-7.6,0);pools.push([x+13,z,22,.15,.65,1]);Object.assign(PLACES.reef,{x:q[0],z:q[1],st:'Highway A1A'});pave(x+20,z,30,26)}
-  {const x=-926,z=-684;put(X.johns(),x,z,PI);rect(-9.5,-5.5,9.5,5.5,x,z,PI);rect(1.2,3,9.6,11,x,z,PI);clear.push([x,z,31]);door('home',x-4,z-10);FR.h={x,z}}
+  {const x=-926,z=-684;put(X.johns(),x,z,PI);rect(-13.7,-5,-8.7,3,x,z,PI);rect(-8.7,-5,-2.9,5.5,x,z,PI);rect(-2.9,-5,2.9,3,x,z,PI);rect(2.9,-5,7.8,5.6,x,z,PI);rect(7.8,-5,12.9,4.4,x,z,PI);pools.push([x,z-6,15,1,.76,.45]);clear.push([x,z,31]);door('home',x-4,z-10);FR.h={x,z}}
   const pk=(k,n,z,x)=>{const a=a1a(z);const p=W({x:a.x,z:a.z,y:a.y},33,0);put(X.beachPark(n),p[0],p[1],a.y);clear.push([p[0],p[1],22]);const q=W({x:a.x,z:a.z,y:a.y},7.6,0);Object.assign(PLACES[k],{x:q[0],z:q[1],st:'Highway A1A'});FR[k]={x:p[0],z:p[1],y:a.y}};pk('north','HIGHTOWER BEACH',-2090);pk('south','PELICAN BEACH',840);
-  for(const[x,z]of[[19,-11.5],[66,-12],[68,-26],[14,14],[14,-46],[24,-48]]){const q=O(x,z);extraTrees.push([q[0],q[1],'palm',.8])}for(const[x,z]of[[-10,13],[13,14],[-15,4],[16,-8]])extraTrees.push([FR.h.x+x,FR.h.z-z,'palm',.78]);
+  for(const[x,z]of[[19,-11.5],[66,-12],[68,-26],[14,14],[14,-46],[24,-48]]){const q=O(x,z);extraTrees.push([q[0],q[1],'palm',.8])}for(const[x,z]of[[-15.2,12],[13,14],[-15.4,2],[12,-7.5]])extraTrees.push([FR.h.x+x,FR.h.z-z,'palm',.78]);
   // sea oats along the dune, palms on the ocean road
   for(let z=-2500;z<2600;z+=.38){const q=X.h21(z,3),r=X.h21(z,6),x=shore(z)-37-q*20;if(r<.9)extraTrees.push([x,z,r<.78?'oats':'shrub',.62+X.h21(z,8)*.55])}
   return big}
