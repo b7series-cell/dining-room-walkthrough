@@ -30,7 +30,7 @@ const BEACH=(()=>{const{NOISE,BUMP,U,X}=TOWN,cl=(v,a,b)=>Math.max(a,Math.min(b,v
       float e=edge(z,tm),wet=1.-smoothstep(6.2,10.5,o+(fb3(vec2(z*.10,g.x*.2))-.5)*3.),fresh=smoothstep(e+2.8,e-.5,o);c=mix(c,vec3(.335,.255,.165)*(.9+.2*big),wet*.88);kr=mix(kr,.42,wet);kr=mix(kr,.13,fresh);H*=1.-.8*wet;
       // vines and grass holding the dune together
       float gv=smoothstep(35.,41.,o)*(1.-smoothstep(52.,59.,o)*.3)*smoothstep(.40,.60,fb3(g*.34)+.10*vn(g*2.2));c=mix(c,mix(vec3(.105,.145,.035),vec3(.24,.21,.075),fb3(g*.8+3.))*(.55+gr*.5),gv*.85);H+=gv*(gr-1.)*.05*nr;
-      diffuseColor.rgb=c;`).replace('#include <normal_fragment_maps>',BUMP).replace('#include <roughnessmap_fragment>','float roughnessFactor=kr;')};
+      diffuseColor.rgb=c;`).replace('#include <normal_fragment_maps>',BUMP).replace('#include <roughnessmap_fragment>','float roughnessFactor=kr;');MIRROR.add(s,'float mw=max(fresh,wet*.35)*smoothstep(-2.,1.,o);if(mw>.01){mF=mw*mix(.10,.80,pow(1.-mC,2.));mO=(vec2(fb3(g*.9),fb3(g*.9+5.))-.5)*.02;}')};
     surfM=Std({color:'#ffffff',roughness:.1,metalness:.0,envMapIntensity:1.15,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});surfM.onBeforeCompile=s=>{Object.assign(s.uniforms,{tm:U.time,uD:{value:col('#0d5a78')},uS:{value:col('#2a9296')}});
       s.vertexShader='attribute vec2 oz;varying vec2 vO;varying vec3 vW;uniform float tm;\n'+NOISE+'\n'+WAVE+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;float d_=-oz.x;vec3 w_=wave(d_,oz.y,tm);transformed.y=d_<0.?.04-.03*d_+.03:.12+w_.x;vO=vec2(d_,oz.y);vW=transformed;`);
       s.fragmentShader='varying vec2 vO;varying vec3 vW;uniform float tm;uniform vec3 uD,uS;\n'+NOISE+'\n'+WAVE+s.fragmentShader.replace('#include <color_fragment>',`
@@ -79,4 +79,4 @@ const BEACH=(()=>{const{NOISE,BUMP,U,X}=TOWN,cl=(v,a,b)=>Math.max(a,Math.min(b,v
   const fr=v=>v-Math.floor(v);
   function update(x,z){if(!sandO)return;const near=x>MAP.shore(z)-620;sandO.visible=surfO.visible=near;if(near&&Math.abs(z-at)>30)fill(Math.round(z/20)*20);let made=0;const t=U.time.value;for(const c of chunks){const d=Math.abs(z-c.z0-80);if(near&&d<430&&!c.g&&!made){made=1;chunk(c)}const v=near&&d<440;if(c.g){c.g.visible=v;for(const s of c.sf){s.visible=v;if(v&&d<260){const dd=s.position.x-MAP.shore(s.position.z),p=fr((dd+t*2.7)/17+.15)-.15;s.position.y=-.02+.42*(p<0?Math.exp(p*12):Math.exp(-p*4.6))+Math.sin(t*1.1+s.position.z)*.05;s.rotation.z=Math.sin(t*.9+s.position.z)*.06}}}}}
   const ready=(x,z)=>{for(const c of chunks)if(!c.g&&x>MAP.shore(z)-620&&Math.abs(z-c.z0-80)<430)chunk(c);at=1e9};
-  return{build,update,height,prof,ready}})();
+  return{build,update,height,prof,ready,wets:()=>[sandO,surfO]}})();

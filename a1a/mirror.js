@@ -1,0 +1,14 @@
+'use strict';
+// Planar reflections: the scene drawn a second time from below the surface, then laid back over it.
+// The picture comes out upside down and otherwise lines up with the screen, so a surface reads it with (x, 1-y).
+const MIRROR=(()=>{const u={mT:{value:null},mR:{value:new T.Vector2(1,1)},mK:{value:0}},vc=new T.PerspectiveCamera(),F=new T.Matrix4().makeScale(1,-1,1),pl=new T.Plane(),nm=V(0,1,0),pt=V(0,0,0),cp=new T.Vector4(),q=new T.Vector4();let rt;vc.matrixAutoUpdate=false;
+  function render(ren,scene,cam,y,w,h,k,hide,sky){const W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(h*k));if(!rt)rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});else if(rt.width!==W||rt.height!==H)rt.setSize(W,H);u.mT.value=null;
+    cam.updateMatrixWorld();const m=vc.matrixWorld;m.makeTranslation(0,2*y,0).multiply(F).multiply(cam.matrixWorld).multiply(F);vc.matrix.copy(m);vc.matrixWorldInverse.copy(m).invert();vc.near=cam.near;vc.far=cam.far;const P=vc.projectionMatrix.copy(cam.projectionMatrix),e=P.elements;e[9]*=-1;
+    // cut away everything under the surface
+    pl.setFromNormalAndCoplanarPoint(nm,pt.set(0,y-.01,0)).applyMatrix4(vc.matrixWorldInverse);cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);q.x=(Math.sign(cp.x)+e[8])/e[0];q.y=(Math.sign(cp.y)+e[9])/e[5];q.z=-1;q.w=(1+e[10])/e[14];cp.multiplyScalar(2/cp.dot(q));e[2]=cp.x;e[6]=cp.y;e[10]=cp.z+1;e[14]=cp.w;vc.projectionMatrixInverse.copy(P).invert();
+    const was=hide.filter(o=>o&&o.visible);for(const o of was)o.visible=false;const tm=ren.toneMapping,sh=ren.shadowMap.autoUpdate,sp=sky&&sky.position.clone();if(sky)sky.position.setFromMatrixPosition(m);ren.toneMapping=T.NoToneMapping;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(rt);ren.clear();ren.render(scene,vc);ren.setRenderTarget(null);ren.shadowMap.autoUpdate=sh;ren.toneMapping=tm;if(sky)sky.position.copy(sp);for(const o of was)o.visible=true;
+    u.mT.value=rt.texture;u.mR.value.set(w,h)}
+  // adds the reflection to a material; code sets mF (how strong) and mO (how far the ripples push it)
+  const GL='uniform sampler2D mT;uniform vec2 mR;uniform float mK;\n';
+  const add=(s,code)=>{Object.assign(s.uniforms,u);s.fragmentShader=GL+s.fragmentShader.replace('#include <tonemapping_fragment>',`if(mK>.001){float mF=0.;vec2 mO=vec2(0.);vec3 mV=normalize(vViewPosition);float mB=0.;float mC=clamp(dot(mV,normal),0.,1.);${code}if(mF>.002){vec2 mU=gl_FragCoord.xy/mR;mU.y=1.-mU.y;mU=clamp(mU+mO,.002,.998);gl_FragColor.rgb=mix(gl_FragColor.rgb,mB>0.?(min(texture2D(mT,mU+vec2(mB,mB*.4)).rgb,vec3(6.))+min(texture2D(mT,mU+vec2(-mB,mB*.4)).rgb,vec3(6.))+min(texture2D(mT,mU+vec2(mB*.4,-mB)).rgb,vec3(6.))+min(texture2D(mT,mU-vec2(mB*.4,mB)).rgb,vec3(6.)))*.25:min(texture2D(mT,mU).rgb,vec3(6.)),clamp(mF,0.,1.)*mK);}}\n#include <tonemapping_fragment>`)};
+  return{render,add,u}})();
