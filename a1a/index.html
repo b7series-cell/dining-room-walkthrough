@@ -60,6 +60,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{o
 .tk{width:min(100%,92vh);margin:auto;border-radius:14px;display:block;aspect-ratio:2/1;background:#0a3a66}
 #list{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:46vh;overflow:auto;touch-action:pan-y}#list button{display:grid;gap:2px;padding:8px;text-align:left;background:#1a2540;font-size:14px;touch-action:pan-y}#list canvas{width:100%;aspect-ratio:2/1;border-radius:8px;background:linear-gradient(#4cc3e8,#0c4a86)}#list em{font:400 19px/1 var(--d);color:var(--org)}
 </style>
+<style>
+.ov.show{background:linear-gradient(#07101f00 46%,#07101fd9 74%);align-content:end;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.ov.show .pn{background:#0d1424e8;gap:9px;padding:13px;max-height:58vh;overflow:auto}.ov.show h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:26px}.ov.show h2 em{font-style:normal;color:var(--green);font-size:21px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -3px;padding:0 3px 2px;touch-action:pan-x}.tabs button{flex:1 1 auto;min-height:40px;padding:6px 7px;font-size:13px;white-space:nowrap;background:#1a2540}.tabs button.on{background:#0a5fd6;color:#fff}
+.ups{display:grid;gap:7px}.ups button{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;text-align:left;padding:8px 12px;min-height:52px;background:#1a2540;font-size:14px}.ups b{font-size:16px}.ups span{grid-column:1;opacity:.8;font-weight:500;font-size:13px}.ups em{grid-column:2;grid-row:1/3;font:400 19px/1 var(--d);color:var(--org)}.ups .got{background:#143a2a}.ups .got em{color:var(--green)}.ups .deal{outline:2px solid #ffb02e}
+@media(orientation:landscape){.ov.show{background:linear-gradient(90deg,#07101f00 48%,#07101fd9 66%);justify-items:end;align-content:center}.ov.show .pn{width:min(400px,46vw);max-height:92vh}}
+</style>
 <div class="ov" id="ov" hidden><div class="pn" id="pn"></div></div>
 <style>
 #cine{position:fixed;inset:0;pointer-events:none}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:11%;background:#000}#cine::before{top:0}#cine::after{bottom:0}
@@ -75,5 +81,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{o
 <div id="ld"><b>A1A Closer</b><span id="lt">Loading Satellite Beach</span><i><u id="lb"></u></i><small class="crd">Streets and buildings © OpenStreetMap contributors. Aerial photos: USGS.</small><button id="lgo" class="go" hidden>Start the show</button></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Poppins:wght@500;600;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hifi.js?v=3"></script><script src="kit.js?v=10"></script><script src="toys.js?v=7"></script><script src="world.js?v=8"></script><script src="town.js?v=1"></script><script src="fleet.js?v=8"></script><script src="fish.js?v=7"></script><script src="game.js?v=14"></script>
+<script src="hifi.js?v=3"></script><script src="kit.js?v=10"></script><script src="toys.js?v=7"></script><script src="world.js?v=9"></script><script src="toybox.js?v=1"></script><script src="town.js?v=2"></script><script src="fleet.js?v=8"></script><script src="fish.js?v=7"></script><script src="game.js?v=15"></script>
 </body></html>

@@ -133,7 +133,7 @@ function story(){const big=[],put=(g,x,z,ry=0)=>{const b=TOWN.bake((()=>{const h
   const O=(x,z)=>W(FR.o,x,z),P=(x,z)=>W(FR.p,x,z);
   {const[x,z]=O(43,-30);put(X.office(),x,z);rect(-20,-3,-4,11,x,z,0);rect(-15,-14,-6,-3,x,z,0);clear.push([x,z,36]);const q=snap(x,FR.o.z);door('office',x+4,z)}
   {const[x,z]=O(36,34);put(X.gas(),x,z);rect(8,-9,20,9,x,z,0);clear.push([x,z,27])}
-  {const[x,z]=O(-49,98);const g=X.yard();g.scale.set(.86,1,.96);put(g,x,z);clear.push([x,z,50]);FR.y={x,z}}
+  {const[x,z]=O(-49,98);const g=X.yard();g.scale.set(.86,1,.96);put(g,x,z);clear.push([x,z,50]);FR.y={x,z};const q=snap(x+60,z);PLACES.yard={name:'the storage yard',x:q.x-(q.w/2-1.6),z:q.z,st:q.n}}
   {const[x,z]=P(31,-118);put(X.pizzeria(),x,z,-PI/2);rect(-9,-5.5,9,5.5,x,z,-PI/2);clear.push([x,z,24]);door('pizza',x,z);PLACES.pizza.z=z;pave(x-14,z,13,26)}
   {const x=-841,z=-372;put(X.drug(),x,z,-PI/2);rect(-10,-5.5,10,5.5,x,z,-PI/2);clear.push([x,z,22]);PLACES.drug.x=snap(-880,z).x+5.2;PLACES.drug.z=z;PLACES.drug.st='S Patrick Dr';pave(x-22,z,30,24)}
   {const x=436,z=-800,a=a1a(z);put(X.reef(),x,z,PI/2);rect(-8.5,-5.5,8.5,5.5,x,z,PI/2);clear.push([x,z,30]);const q=W({x:a.x,z:a.z,y:a.y},-7.6,0);Object.assign(PLACES.reef,{x:q[0],z:q[1],st:'Highway A1A'});pave(x+20,z,30,26)}
