@@ -111,7 +111,7 @@ function build(scene){const G=(w,d,m,x,y,z,o=0)=>{const p=mesh(new T.PlaneGeomet
   for(const z of[-430,-385,-205,-160,-70,35,120,165,235,400,440]){const f=4+((z*7)%5+5)%5;add(tower(f,24,((z%8)+8)%8),504,z,PI/2,[24,13])}
   for(let z=-440;z<460;z+=38)if(Math.abs(z+150)>24)add(home(n++),-322,z,PI/2,[13,9]);
   // green stuff
-  for(let z=-455;z<460;z+=21)for(const s of[-1,1]){if(HZ.some(h=>Math.abs(h-z)<12))continue;add(palm2(R(8.5,6.2)),VX[3]+s*(VW[3]/2+5),z+R(3,-3));if(!(z>-60&&z<60))add(palm2(R(8,6)),s*(VW[1]/2+5),z+R(4,-4))}for(const[x,z]of[[20,-9.5],[66,-10],[68,-26],[68,-44],[-14,14],[-20,-16],[14,-46],[-281,96],[-283,124],[-262,128],[-296,96]])add(palm2(R(8,6)),x,z);
+  for(let z=-455;z<460;z+=21)for(const s of[-1,1]){if(HZ.some(h=>Math.abs(h-z)<12))continue;add(palm2(R(8.5,6.2)),VX[3]+s*(VW[3]/2+5),z+R(3,-3));if(!(z>-60&&z<60)){const p=palm2(R(8,6)),pz=z+R(4,-4);if(!(s>0&&pz>-140&&pz<-100))add(p,s*(VW[1]/2+5),pz)}}for(const[x,z]of[[20,-9.5],[66,-10],[68,-26],[68,-44],[-14,14],[-20,-16],[14,-46],[-281,96],[-283,124],[-262,128],[-296,96]])add(palm2(R(8,6)),x,z);
   HZ.forEach((z,i)=>{for(let x=VX[0]+20;x<VX[3]-14;x+=43)for(const s of[-1,1])if(!VX.some(v=>Math.abs(v-x)<16)&&free(x,z+s*14,4))add(R()<.6?palm2(R(7.5,5.4)):tree(),x+R(5,-5),z+s*(HW[i]/2+5+R(1)))});
   for(let i=0;i<150;i++){const x=R(430,-280),z=R(440,-440);if(HZ.some(h=>Math.abs(h-z)<36)||VX.some(h=>Math.abs(h-x)<40)||!free(x,z,8))continue;add(R()<.65?tree():palm2(R(8,6)),x,z)}
   // sea oats and dunes
