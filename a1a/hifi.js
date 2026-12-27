@@ -3,13 +3,13 @@
    Until the files arrive (or if they can't load) the game keeps using its simple built-in sounds. */
 const HF=(()=>{
 const ON=[850,1500,2300,3300,4600,6200],OFF=[1500,2700,4300],BED=['road','wind','skid','ocean','day','night'],ONE=['pops','cash','ding','bad','tap','ratchet','bump','plop','sad','yum','growl','boost','honk','rocket','door','hit','whoosh','screech','scrib'];
-let ac,out,fx,B={},M={},on=[],off=[],bed={},mus,musG,engG,engF,rpm=850,load=0,lastR=0,cutT=0,ready=false,begun=false,flut=0,wantTop=null,mv=0;
+let ac,out,fx,B={},M={},on=[],off=[],bed={},mus,musG,intS=null,intG=null,hush=0,engG,engF,rpm=850,load=0,lastR=0,cutT=0,ready=false,begun=false,flut=0,wantTop=null,mv=0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),to=(p,v,t)=>p.setTargetAtTime(v,ac.currentTime,t);
-const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v=1');if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
+const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='music'?2:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
 function loop(n,dst){const s=ac.createBufferSource(),g=ac.createGain(),m=M[n];s.buffer=B[n];s.loop=true;s.loopStart=m[0];s.loopEnd=m[1];g.gain.value=0;s.connect(g).connect(dst);s.start(0,m[0]+Math.random()*(m[1]-m[0])*.9);return{s,g:g.gain,r:s.playbackRate}}
 async function load_(ctx,dst,done){if(begun)return;begun=true;ac=ctx;
-  try{out=ac.createGain();out.gain.value=1;out.connect(dst);fx=ac.createGain();fx.gain.value=.8;fx.connect(out);M=await(await fetch('snd/loops.json?v=1')).json();
-    await Promise.all([...ON.map(r=>get('e_on_'+r)),...OFF.map(r=>get('e_off_'+r)),...BED.map(get),...ONE.map(get),get('music')]);
+  try{out=ac.createGain();out.gain.value=1;out.connect(dst);fx=ac.createGain();fx.gain.value=.8;fx.connect(out);M=await(await fetch('snd/loops.json?v=2')).json();
+    await Promise.all([...ON.map(r=>get('e_on_'+r)),...OFF.map(r=>get('e_off_'+r)),...BED.map(get),...ONE.map(get),get('music'),get('intro')]);
     engG=ac.createGain();engG.gain.value=0;engF=ac.createBiquadFilter();engF.type='highshelf';engF.frequency.value=2400;engF.gain.value=0;engF.connect(engG).connect(out);
     on=ON.map(r=>Object.assign(loop('e_on_'+r,engF),{b:r}));off=OFF.map(r=>Object.assign(loop('e_off_'+r,engF),{b:r}));for(const n of BED)bed[n]=loop(n,out);
     mus=loop('music',out);musG=mus.g;ready=true;if(wantTop!==null)top();done&&done()}
@@ -23,8 +23,12 @@ function engine(v,thr,skid,live){if(!ready)return false;const g=v<9?v/9:v<19?.38
 function cine(show,k){if(!ready)return false;rev(1500+k*2900,.8,show?.45:0);return true}
 // x is metres east; the surf gets louder toward A1A. nt is 0 by day and 1 at night
 function world(x,nt,live){if(!ready)return;const s=cl((x+60)/560,0,1);to(bed.ocean.g,(.05+.75*s*s)*(live?1:.6),.5);to(bed.day.g,(1-nt)*.5*(live?1:.5),.8);to(bed.night.g,nt*.55*(live?1:.5),.8)}
-function music(v){mv=v;if(!ready)return false;to(musG,v*.36,.25);return true}
+const GI=.62,GL=.34;function music(v){mv=v;if(!ready)return false;if(intG)to(intG,v*GI,.25);to(musG,ac.currentTime<hush?0:v*GL,.25);return true}
 function play(n,v=1,rate=1){if(!ready||!B[n])return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B[n];s.playbackRate.value=rate*(1+(Math.random()-.5)*.05);g.gain.value=v;s.connect(g).connect(fx);s.start();return true}
-// the intro is cut to the beat, so start the tune from bar one with it
-function top(){if(!ready){wantTop=ac?ac.currentTime:0;return}const g=ac.createGain(),s=ac.createBufferSource();s.buffer=B.music;s.loop=true;s.loopStart=M.music[0];s.loopEnd=M.music[1];g.gain.value=mv*.36;s.connect(g).connect(out);const late=wantTop===null?0:ac.currentTime-wantTop;s.start(0,M.music[0]+late%(M.music[1]-M.music[0]));to(mus.g,0,.02);mus.s.stop(ac.currentTime+.2);mus={s,g:g.gain};musG=g.gain;wantTop=null}
-return{load:load_,top,engine,cine,world,music,play,get ready(){return ready}}})();
+// the intro has its own song, cut to the shots. The driving tune starts from the top once it is over
+function tune(at){const g=ac.createGain(),s=ac.createBufferSource();s.buffer=B.music;s.loop=true;s.loopStart=M.music[0];s.loopEnd=M.music[1];g.gain.value=0;s.connect(g).connect(out);s.start(at,M.music[0]);try{mus.s.stop(at)}catch{}mus={s,g:g.gain};musG=g.gain;hush=at;g.gain.setValueAtTime(0,at);g.gain.setTargetAtTime(mv*GL,at,.05)}
+function stopTop(t){if(!intS)return;const s=intS,g=intG;intS=intG=null;g.cancelScheduledValues(ac.currentTime);g.setTargetAtTime(0,ac.currentTime,t);s.stop(ac.currentTime+t*7)}
+function top(){if(!ready){wantTop=ac?ac.currentTime:0;return}const late=wantTop===null?0:ac.currentTime-wantTop;wantTop=null;stopTop(.02);if(late>B.intro.duration-4){tune(ac.currentTime+.05);return}const g=ac.createGain(),s=ac.createBufferSource();s.buffer=B.intro;g.gain.value=Math.max(mv,.75)*GI;s.connect(g).connect(out);s.start(0,late);intS=s;intG=g.gain;hush=1e9;to(musG,0,.03)}
+// skipped: fade out and start driving music now. Watched to the end: let the last chord ring first
+function topEnd(skip){wantTop=null;if(!ready)return;if(skip||!intS){stopTop(.12);tune(ac.currentTime+.35)}else tune(ac.currentTime+2.6)}
+return{load:load_,top,topEnd,engine,cine,world,music,play,get ready(){return ready}}})();
