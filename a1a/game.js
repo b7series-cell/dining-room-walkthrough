@@ -220,7 +220,7 @@ function toyAlert(){if(jobs.some(j=>j.k==='toy')||bag)return;const o=[];for(cons
 const toyG={};
 // each toy waits in its real spot, wearing whatever extras John has bought
 const SPOT={};function townToy(k){const o=SPOT[k];if(!o)return;const g=TOYBOX.build(k,G.tu[k]||{},G.fish.filter(f=>f.w===k)),cut=[];g.traverse(q=>{if(q.userData.fire)cut.push(q)});cut.forEach(q=>q.parent.remove(q));const b=TOWN.bake(g);b.position.set(o[0],0,o[1]);b.rotation.y=o[2];if(toyG[k]){scene.remove(toyG[k]);toyG[k].traverse(q=>q.geometry?.dispose?.())}scene.add(b);toyG[k]=b}
-function mkToys(){SPOT.jetski=[FR.h.x-1,FR.h.z-19,1.45];{const[x,z]=MAP.W(FR.south,-6,-7);SPOT.utv=[x,z,-2.2]}const y=FR.y;SPOT.coach=[y.x+19,y.z-9.5,PI/2];SPOT.boat=[y.x+20,y.z-3.2,PI/2];SPOT.trailer=[y.x+21,y.z+3.2,PI/2];for(const k in SPOT)townToy(k)}
+function mkToys(){SPOT.jetski=[FR.h.x-9.6,FR.h.z-12.4,1.85];{const[x,z]=MAP.W(FR.south,-6,-7);SPOT.utv=[x,z,-2.2]}const y=FR.y;SPOT.coach=[y.x+19,y.z-9.5,PI/2];SPOT.boat=[y.x+20,y.z-3.2,PI/2];SPOT.trailer=[y.x+21,y.z+3.2,PI/2];for(const k in SPOT)townToy(k)}
 let client;
 /* ================= rocket ================= */
 let rkG;function launch(){rocket={t:0};rkG.position.set(P.x+160,0,P.z-1050);say('Rocket launch!','Every deal pays double while it climbs',3);S.rocket()}
