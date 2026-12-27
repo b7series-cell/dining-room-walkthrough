@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;--ink:#0d1424;--pan:#0d1424e8;--green:#43e58c;--org:#ffb13d;--blue:#2f8bff;--red:#ff5648;--d:"Anton",Impact,"Arial Narrow",sans-serif;--b:"Poppins",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#0b1830;color:#fff;font:600 16px/1.35 var(--b);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{height:100%;margin:0;overflow:hidden;background:#0b1830;color:#fff;font:600 16px/1.35 var(--b);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
 button{font:700 17px/1.15 var(--b);color:#fff;border:0;border-radius:14px;min-height:48px;padding:10px 18px;cursor:pointer;touch-action:manipulation;background:var(--blue)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45}[hidden]{display:none!important}
 .go{background:var(--green);color:#04240f}.or{background:var(--org);color:#2a1600}.pl{background:#ffffff1f}
@@ -16,12 +16,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{o
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 .h{position:fixed;pointer-events:none;text-shadow:0 2px 8px #000a}
-#cash{left:14px;top:10px;font-size:34px}#goal{left:14px;top:50px;font-size:14px;width:190px}#goal i{display:block;height:8px;border-radius:4px;background:#0007;margin-top:3px;overflow:hidden}#goal i b{display:block;height:100%;background:var(--green)}
+#cash{font-size:32px}#goal{font-size:14px;width:min(190px,48vw)}#goal i{display:block;height:8px;border-radius:4px;background:#0007;margin-top:3px;overflow:hidden}#goal i b{display:block;height:100%;background:var(--green)}
 #map{position:fixed;right:10px;top:10px;width:122px;height:122px;border-radius:50%;border:3px solid #fff}
 #clock{right:140px;top:12px;font-size:20px;text-align:right}#clock small{display:block;font:600 13px/1.2 var(--b)}
-#cards{position:fixed;left:10px;top:92px;display:grid;gap:6px;width:min(236px,60vw)}
-#cards button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;font-size:14px;line-height:1.25;min-height:44px;padding:6px 10px 9px;background:var(--pan);border-left:5px solid var(--c);border-radius:10px;position:relative;overflow:hidden}
-#cards button.on{background:#1b2c52;box-shadow:0 0 0 2px var(--c)}#cards .tm{font:400 19px/1 var(--d);color:var(--org)}#cards button.on{font-size:16px}#cards small{font-weight:500;font-size:13px;color:#d4deee;grid-column:1/3}#cards u{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
+#left{position:fixed;left:12px;top:10px;pointer-events:none;display:grid;justify-items:start;gap:3px}#left .h{position:static}
+#cards{pointer-events:auto;position:relative;width:238px;margin:7px 0 0 -2px;transform:rotate(-1.4deg);transform-origin:0 0;font:700 20.5px/1 "Caveat",cursive;color:var(--rd);padding-top:13px;border-radius:3px 3px 8px 3px;--pp:255,236,122;--al:.74;--rd:#c0101c;--ln:.42;background:linear-gradient(90deg,transparent 21px,rgba(214,60,70,calc(var(--ln) + .1)) 21px 22px,transparent 22px 24px,rgba(214,60,70,calc(var(--ln) + .1)) 24px 25px,transparent 25px),repeating-linear-gradient(transparent 0 33px,rgba(60,120,200,var(--ln)) 33px 34px) 0 13px,rgba(var(--pp),var(--al));box-shadow:0 5px 14px #0004}
+#cards:empty{display:none}#cards::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;border-radius:3px 3px 0 0;background:linear-gradient(rgba(122,30,34,var(--bd,.9)) 0 8px,transparent 8px),repeating-linear-gradient(90deg,rgba(120,90,20,.55) 0 3px,transparent 3px 6px) 0 9px/100% 2px no-repeat}
+#cards .ln2{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:34px;min-height:0;padding:3px 7px 0 30px;background:none;border-radius:0;font:inherit;color:inherit;text-align:left;text-shadow:var(--hl,none);white-space:nowrap}
+#cards .ln2 span{flex:1;overflow:hidden;text-overflow:ellipsis}#cards .ln2 b{font-size:16px;opacity:.85}#cards .ln2 i{font-style:normal;min-width:32px;text-align:right}#cards .ln2 i:empty,#cards .ln2 b:empty{display:none}#cards .ln2:not(.on):not(.dn){font-weight:600;opacity:.86}
+#cards .on::before{content:"";position:absolute;left:4px;top:11px;width:14px;height:14px;border:solid var(--rd);border-width:2.6px 2.6px 0 0;border-radius:2px 3px 2px 5px;transform:rotate(47deg) skew(6deg,3deg)}
+#cards .hot{animation:bz .45s infinite alternate}#cards .dn{opacity:.8}#cards svg{position:absolute;left:24px;right:8px;top:2px;width:calc(100% - 34px);height:30px;overflow:visible}#cards path{fill:none;stroke:var(--rd);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke}#cards .nw path{stroke-dasharray:1;animation:sk .55s ease-out both}#cards .fl{color:#6b5a30}#cards .fl path{stroke:#6b5a30}@keyframes sk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#cards.p1{--al:.38;--ln:.30;--bd:.45;--rd:#d30a18;box-shadow:none;--hl:0 0 3px #fff2a8,0 0 3px #fff2a8,0 0 6px #fff2a8,0 0 9px #fff2a8cc}
+#cards.p2{--al:.66}#cards.p2.peek{width:226px}#cards.p2.peek .ln2{padding-right:18px}#cards .more{position:absolute;right:-14px;top:12px;font:700 14px/24px var(--b);font-style:normal;width:26px;height:24px;border-radius:12px;background:#c0101c;color:#fff;text-align:center}
+#pn .big{font-size:18px;font-weight:700;color:var(--green)}#list .own{box-shadow:inset 0 0 0 2px var(--green)}#list .ck{font-style:normal;font-size:13px;color:var(--green)}
 #mph{right:18px;bottom:14px;text-align:right;font-size:15px}#mph b{font:400 56px/1 var(--d)}
 #pop{left:0;right:0;top:31%;text-align:center;font-size:clamp(26px,7vw,46px);opacity:0;transition:opacity .25s}#pop small{display:block;font:600 16px/1.35 var(--b);margin-top:4px;padding:0 24px}
 #bag{left:50%;bottom:16px;transform:translateX(-50%);width:200px;font-size:14px;text-align:center}#bag i{display:block;height:9px;border-radius:5px;background:#0008;overflow:hidden;margin-top:3px}#bag i b{display:block;height:100%;background:#4cc9ff}
@@ -30,14 +37,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{o
 #steer{position:fixed;left:18px;bottom:26px;width:176px;height:76px;border-radius:38px;background:#0d142480;border:2px solid #ffffff66;pointer-events:none}#steer i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fffd}#steer::before,#steer::after{content:"";position:absolute;top:50%;width:11px;height:11px;margin-top:-6px;border:solid #fff;border-width:3px 0 0 3px;transform:rotate(-45deg);left:16px}#steer::after{left:auto;right:16px;transform:rotate(135deg)}
 #pz{right:12px;top:137px;width:118px;font-size:14px;text-align:right}#pz i{display:block;height:9px;border-radius:5px;background:#0007;overflow:hidden;margin-top:2px}#pz i b{display:block;height:100%;background:#ffc93c}#pz.lo i b{background:var(--red)}#pz.lo{animation:bz .5s infinite alternate}#pz.pw i b{background:linear-gradient(90deg,#ff5648,#ffc93c)}@keyframes bz{to{transform:scale(1.12)}}
 #pause{position:fixed;right:140px;top:58px;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#0d1424b0;border:2px solid #ffffff88}
-@media(max-width:480px){#mph{bottom:190px}#pop{top:37%}#bag{bottom:142px}#boost{bottom:96px}#steer{width:164px}}
-@media(max-height:460px){#cards{top:84px}#pop{top:16%;left:252px;right:130px;font-size:28px}#mph{right:228px;bottom:8px}#boost{bottom:104px}#brake{bottom:18px;right:124px}#boost{right:22px}}
+@media(max-width:480px){#pause{right:12px;top:174px}#mph{bottom:190px}#pop{top:37%}#bag{bottom:142px}#boost{bottom:96px}#steer{width:164px}}
+@media(max-height:460px){#cards{width:226px}#pop{top:16%;left:240px;right:130px;font-size:28px}#mph{right:228px;bottom:8px}#boost{bottom:104px}#brake{bottom:18px;right:124px}#boost{right:22px}}
 </style>
 <canvas id="cv" tabindex="0" aria-label="Game view"></canvas>
 <div id="hud" hidden>
-<div class="h t" id="cash">$0</div><div class="h" id="goal"><span></span><i><b></b></i></div>
+<div id="left"><div class="h t" id="cash">$0</div><div class="h" id="goal"><span></span><i><b></b></i></div><div id="cards"></div></div>
 <div class="h t" id="clock"></div><button id="pause" aria-label="Pause">II</button><canvas id="map" width="244" height="244"></canvas>
-<div id="cards"></div><div class="h t" id="pop"></div>
+<div class="h t" id="pop"></div>
 <div class="h" id="bag" hidden><span></span><i><b></b></i></div>
 <div class="h" id="pz"><span>Pizza</span><i><b></b></i></div>
 <div class="h" id="mph"><b>0</b> mph</div>
@@ -61,9 +68,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{o
 #skip{position:fixed;right:14px;top:14px;z-index:5;background:#000a;min-height:44px}
 #ld{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#17305c,#e88a4a 78%,#ffd08a);text-align:center;padding:20px}#ld b{font:400 clamp(60px,17vw,150px)/.95 var(--d);text-shadow:0 6px 0 #0a4fb8}#ld i{display:block;width:min(280px,70vw);height:10px;border-radius:5px;background:#0005;overflow:hidden}#ld i u{display:block;height:100%;width:0;background:#fff}
 </style>
-<div id="cine" hidden><canvas id="tv" width="1280" height="720" hidden></canvas><div id="big"><b>A1A Closer</b><span>Deals. Repairs. Doomed fish. Pizza.</span></div><div id="cap"></div><div id="fade"></div></div><button id="skip" hidden>Skip intro</button>
+<div id="cine" hidden><canvas id="tv" width="1280" height="720" hidden></canvas><div id="big"><b>A1A Closer</b><span>Deals. Repairs. Fancy fish. Pizza.</span></div><div id="cap"></div><div id="fade"></div></div><button id="skip" hidden>Skip intro</button>
 <div id="ld"><b>A1A Closer</b><span id="lt">Loading Satellite Beach</span><i><u id="lb"></u></i><button id="lgo" class="go" hidden>Start the show</button></div>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Poppins:wght@500;600;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="kit.js?v=2"></script><script src="toys.js?v=2"></script><script src="world.js?v=2"></script><script src="fleet.js?v=2"></script><script src="fish.js?v=2"></script><script src="game.js?v=3"></script>
+<script src="kit.js?v=4"></script><script src="toys.js?v=4"></script><script src="world.js?v=4"></script><script src="fleet.js?v=4"></script><script src="fish.js?v=4"></script><script src="game.js?v=4"></script>
 </body></html>

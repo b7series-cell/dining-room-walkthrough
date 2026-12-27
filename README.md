@@ -23,7 +23,7 @@ It has touch controls for phones, and keyboard and mouse on a computer. It needs
 
 ## A1A Closer
 
-A driving game set in a stylized Florida beach town, in the [`a1a`](a1a/) folder. Close deals, fix your own toys, keep very expensive fish alive, and never skip pizza.
+A driving game set in a stylized Florida beach town, in the [`a1a`](a1a/) folder. Close deals, fix your own toys, collect very expensive fish, and never skip pizza.
 
 - Phone: slide your left thumb to steer. The gas is automatic
 - Computer: W A S D or arrows, Shift to boost, Space to brake and slide. Game controllers work too
