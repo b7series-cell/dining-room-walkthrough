@@ -5,7 +5,7 @@ const HF=(()=>{
 const ON=[850,1500,2300,3300,4600,6200],OFF=[1500,2700,4300],BED=['road','wind','skid','ocean','day','night'],ONE=['pops','cash','ding','bad','tap','ratchet','bump','plop','sad','yum','growl','boost','honk','rocket','door','hit','whoosh','screech','scrib'];
 let ac,out,fx,B={},M={},on=[],off=[],bed={},mus,musG,intS=null,intG=null,hush=0,engG,engF,rpm=850,load=0,lastR=0,cutT=0,ready=false,begun=false,flut=0,wantTop=null,mv=0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),to=(p,v,t)=>p.setTargetAtTime(v,ac.currentTime,t);
-const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='music'||n==='intro'?3:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
+const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='intro'?4:n==='music'?3:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
 function loop(n,dst){const s=ac.createBufferSource(),g=ac.createGain(),m=M[n];s.buffer=B[n];s.loop=true;s.loopStart=m[0];s.loopEnd=m[1];g.gain.value=0;s.connect(g).connect(dst);s.start(0,m[0]+Math.random()*(m[1]-m[0])*.9);return{s,g:g.gain,r:s.playbackRate}}
 async function load_(ctx,dst,done){if(begun)return;begun=true;ac=ctx;
   try{out=ac.createGain();out.gain.value=1;out.connect(dst);fx=ac.createGain();fx.gain.value=.8;fx.connect(out);M=await(await fetch('snd/loops.json?v=3')).json();
