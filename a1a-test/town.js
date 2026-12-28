@@ -12,11 +12,12 @@ async function load(){const j=n=>fetch('town/'+n+'?v=1').then(r=>{if(!r.ok)throw
   for(let i=0;i<D.nodes.length;i+=2)N.push([D.nodes[i],D.nodes[i+1]]);for(const _ of N)adj.push([]);
   D.edges.forEach(([a,b,n,w,o,c,t,f],i)=>{const p=[],q=[0];for(let k=0;k<f.length;k+=2)p.push([f[k],f[k+1]]);for(let k=1;k<p.length;k++)q.push(q[k-1]+hyp(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));const e={i,a,b,n:short(D.names[n]),w,o,c,t,p,q,l:q[q.length-1]};e.lane=c===3?(o?1.5:3.55):w>13?3.75:o?1.9:c===2?2.75:2.05;E.push(e);adj[a].push([i,b]);if(!o)adj[b].push([i,a]);
     for(let k=1;k<p.length;k++){const[x0,z0]=p[k-1],[x1,z1]=p[k],s=new Set(),m=Math.ceil((q[k]-q[k-1])/12);for(let u=0;u<=m;u++)s.add(gk(lp(x0,x1,u/m),lp(z0,z1,u/m)));for(const h of s){let g=seg.get(h);if(!g)seg.set(h,g=[]);g.push([e,k])}}});
-  D.homes.forEach(([x,z,e,cx,cz],i)=>{const q=E[e],l=hyp(cx-x,cz-z)||1,w=q.w/2-1.3;lots.push({x:x+(cx-x)/l*w,z:z+(cz-z)/l*w,e,st:q.n,i,n:100+(i*37)%89*10,cx,cz,h:{x:cx,z:cz,ry:Math.atan2(x-cx,z-cz)},w:13})})}
+  D.homes.forEach(([x,z,e,cx,cz],i)=>{const q=E[e],l=hyp(cx-x,cz-z)||1,w=q.w/2-1.3;lots.push({x:x+(cx-x)/l*w,z:z+(cz-z)/l*w,e,st:q.n||namedNear(x,z),i,n:100+(i*37)%89*10,cx,cz,h:{x:cx,z:cz,ry:Math.atan2(x-cx,z-cz)},w:13})})}
 /* ---- finding the street ---- */
 function pt(e,s){s=cl(s,0,e.l);let k=1;while(k<e.p.length-1&&e.q[k]<s)k++;const l=e.q[k]-e.q[k-1]||1,t=(s-e.q[k-1])/l,a=e.p[k-1],b=e.p[k];return{x:lp(a[0],b[0],t),z:lp(a[1],b[1],t),ux:(b[0]-a[0])/l,uz:(b[1]-a[1])/l}}
 // nearest street; with a heading it prefers the street the car is pointing along
 // how deep a spot is inside the nearest road, looking at every road around it, and which way is out
+function namedNear(x,z){let b='',d=1e9;for(const e of E)if(e.n)for(const p of e.p){const q=hyp(p[0]-x,p[1]-z);if(q<d){d=q;b=e.n}}return b}
 function inRoad(x,z,gap){let best=null;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const[e,k]of seg.get(gk(x+i*GS,z+j*GS))||[]){const a=e.p[k-1],c=e.p[k],dx=c[0]-a[0],dz=c[1]-a[1],L=dx*dx+dz*dz||1,t=cl(((x-a[0])*dx+(z-a[1])*dz)/L,0,1),px=a[0]+dx*t,pz=a[1]+dz*t,d=hyp(x-px,z-pz),q=e.w/2+gap-d;if(q>.02&&(!best||q>best.q)){const l=Math.sqrt(L);best=d>.05?{q,x:(x-px)/d,z:(z-pz)/d}:{q,x:-dz/l,z:dx/l}}}return best}
 // a post belongs beside the road: slide it out, or leave it off if there is no room
 function kerb(x,z,gap=1.1){const x0=x,z0=z;for(let i=0;i<9;i++){const b=inRoad(x,z,gap);if(!b)return hyp(x-x0,z-z0)<7?[x,z]:null;x+=b.x*(b.q+.05);z+=b.z*(b.q+.05)}return null}
