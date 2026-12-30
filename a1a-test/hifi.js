@@ -5,7 +5,7 @@ const HF=(()=>{
 const ON=[850,1500,2300,3300,4600,6200],OFF=[1500,2700,4300],BED=['road','wind','skid','ocean','day','night'],ONE=['pops','cash','ding','bad','tap','ratchet','bump','plop','sad','yum','growl','boost','honk','rocket','door','hit','whoosh','screech','scrib'];
 let ac,out,fx,B={},M={},on=[],off=[],bed={},mus,musG,intS=null,intG=null,hush=0,engG,engF,rpm=850,load=0,lastR=0,cutT=0,ready=false,begun=false,flut=0,wantTop=null,mv=0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),to=(p,v,t)=>p.setTargetAtTime(v,ac.currentTime,t);
-const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='intro'?4:n==='music'?4:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
+const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='intro'?5:n==='music'?4:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
 function loop(n,dst){const s=ac.createBufferSource(),g=ac.createGain(),m=M[n];s.buffer=B[n];s.loop=true;s.loopStart=m[0];s.loopEnd=m[1];g.gain.value=0;s.connect(g).connect(dst);s.start(0,m[0]+Math.random()*(m[1]-m[0])*.9);return{s,g:g.gain,r:s.playbackRate}}
 async function load_(ctx,dst,done){if(begun)return;begun=true;ac=ctx;
   try{out=ac.createGain();out.gain.value=1;out.connect(dst);fx=ac.createGain();fx.gain.value=.8;fx.connect(out);M=await(await fetch('snd/loops.json?v=4')).json();
@@ -17,8 +17,8 @@ async function load_(ctx,dst,done){if(begun)return;begun=true;ac=ctx;
 // each layer is pitched to the current revs and blended with its neighbour, louder power layers under throttle
 function blend(L,r,g){let i=0;while(i<L.length-2&&r>L[i+1].b)i++;const a=L[i],b=L[i+1],k=cl(Math.log(r/a.b)/Math.log(b.b/a.b),0,1);for(const l of L){const w=l===a?Math.cos(k*Math.PI/2):l===b?Math.sin(k*Math.PI/2):0;to(l.g,w*g,.035);if(w>0)to(l.r,cl(r/l.b,.4,2.2),.03)}}
 function rev(r,ld,vol){flut+=(Math.random()-.5)*.5;flut*=.9;const q=r*(1+flut*.006);blend(on,q,Math.sqrt(cl(ld,0,1)));blend(off,q,Math.sqrt(1-cl(ld,0,1))*.8);to(engG.gain,vol,.07);to(engF.gain,-5+ld*6,.08)}
-function engine(v,thr,skid,live){if(!ready)return false;const g=v<9?v/9:v<19?.38+(v-9)/10*.6:v<31?.42+(v-19)/12*.58:.5+(v-31)/26*.6,want=900+g*4900,n=ac.currentTime;
-  if(live&&lastR-want>900&&n>cutT+.4){cutT=n;if(thr>.3)play('pops',.5)}lastR=want;rpm+=(want+(v<2&&thr>.3?700:0)-rpm)*.16;const cut=n-cutT<.13?.15:1;load+=((thr>.05?.35+.65*cl(thr,0,1):0)*cut-load)*.22;
+let gear=0,gT=0;function engine(v,thr,skid,live){if(!ready)return false;const gn=ac.currentTime;if(gn>gT){if(gear<3&&v>[9.5,21,33][gear]){gear++;gT=gn+1.1}else if(gear>0&&v<[5,12,24][gear-1]){gear--;gT=gn+.9}}const g=cl(gear===0?v/9.5:gear===1?.40+(v-9.5)/11.5*.55:gear===2?.50+(v-21)/12*.45:.60+(v-33)/26*.45,.12,1.04),want=900+g*4900,n=ac.currentTime;
+  if(live&&lastR-want>900&&n>cutT+5){cutT=n;if(thr>.6)play('pops',.35)}lastR=want;rpm+=(want+(v<2&&thr>.3?700:0)-rpm)*.16;const cut=n-cutT<.13?.15:1;load+=((thr>.05?.35+.65*cl(thr,0,1):0)*cut-load)*.22;
   rev(rpm,load,live?.42+.34*load:0);to(bed.skid.g,live?cl(skid,0,1)*.42:0,.05);to(bed.skid.r,.92+cl(v/60,0,.3),.1);to(bed.road.g,live?cl(v/34,0,1)**1.3*.30:0,.12);to(bed.road.r,.75+cl(v/60,0,.6),.12);to(bed.wind.g,live?cl((v-5)/38,0,1)**1.5*.55:0,.2);return true}
 function cine(show,k){if(!ready)return false;rev(1500+k*2900,.8,show?.45:0);return true}
 // x is metres east; the surf gets louder toward A1A. nt is 0 by day and 1 at night
