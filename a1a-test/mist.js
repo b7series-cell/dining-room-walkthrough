@@ -33,7 +33,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,q_fc,fogFactor);
 #endif`;
   for(const k in T.ShaderLib){const u=T.ShaderLib[k].uniforms;if(u&&u.fogColor)u.mst={value:v}}
   const curve=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const[a,p]=K[i],[b,q]=K[i+1],k=Math.max(0,Math.min(1,(t-a)/(b-a)));return p+(q-p)*k};
-  const AMT=[[0,.046],[.06,.036],[.15,.007],[.24,0],[.62,0],[.72,.0035],[.84,.005],[1,.007]],SHAFT=[[0,1],[.10,.8],[.2,.35],[.5,.16],[.6,.4],[.69,1],[.77,.9],[.82,0],[1,0]];
+  const AMT=[[0,.0085],[.06,.0065],[.15,.002],[.24,0],[.62,0],[.72,.0035],[.84,.005],[1,.007]],SHAFT=[[0,.45],[.10,.40],[.2,.28],[.5,.16],[.6,.4],[.69,1],[.77,.9],[.82,0],[1,0]];
   function day(t,time,cam,dir,c){v[0]=curve(AMT,t);v[1]=3.1;v[2]=time;v[3]=M.shaft=curve(SHAFT,t);v[3]*=.20;v[4]=dir.x;v[5]=dir.y;v[6]=dir.z;v[7]=c.r;v[8]=c.g;v[9]=c.b;v[10]=cam.x;v[11]=cam.y;v[12]=cam.z}
   /* ---- beams: soft cones of lit air under street lamps and ahead of headlights ---- */
   let cone,scene;const CAP=46,m4=new T.Matrix4(),q=new T.Quaternion(),p=new T.Vector3(),s=new T.Vector3(),dn=new T.Vector3(0,-1,0),d=new T.Vector3();

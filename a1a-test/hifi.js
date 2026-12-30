@@ -5,11 +5,13 @@ const HF=(()=>{
 const ON=[850,1500,2300,3300,4600,6200],OFF=[1500,2700,4300],BED=['road','wind','skid','ocean','day','night'],ONE=['pops','cash','ding','bad','tap','ratchet','bump','plop','sad','yum','growl','boost','honk','rocket','door','hit','whoosh','screech','scrib'];
 let ac,out,fx,B={},M={},on=[],off=[],bed={},mus,musG,intS=null,intG=null,hush=0,engG,engF,rpm=850,load=0,lastR=0,cutT=0,ready=false,begun=false,flut=0,wantTop=null,mv=0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),to=(p,v,t)=>p.setTargetAtTime(v,ac.currentTime,t);
-const get=async n=>{const r=await fetch('snd/'+n+'.m4a?v='+(n==='intro'?5:n==='music'?4:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=ac.decodeAudioData(a,k,e);p?.catch?.(e)})};
+let OFF_=null,preP=null;const get=async n=>{if(B[n])return;const r=await fetch('snd/'+n+'.m4a?v='+(n==='intro'?5:n==='music'?4:1));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();B[n]=await new Promise((k,e)=>{const p=(ac||OFF_).decodeAudioData(a,k,e);p?.catch?.(e)})};
+const all=()=>[...ON.map(r=>get('e_on_'+r)),...OFF.map(r=>get('e_off_'+r)),...BED.map(get),...ONE.map(get),get('music'),get('intro')];
+function pre(){return preP||(preP=(async()=>{try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;OFF_=new O(2,48000,48000);M=await(await fetch('snd/loops.json?v=4')).json();await Promise.all(all())}catch(e){console.warn('Sound will load later',e&&e.message)}})())}
 function loop(n,dst){const s=ac.createBufferSource(),g=ac.createGain(),m=M[n];s.buffer=B[n];s.loop=true;s.loopStart=m[0];s.loopEnd=m[1];g.gain.value=0;s.connect(g).connect(dst);s.start(0,m[0]+Math.random()*(m[1]-m[0])*.9);return{s,g:g.gain,r:s.playbackRate}}
 async function load_(ctx,dst,done){if(begun)return;begun=true;ac=ctx;
   try{out=ac.createGain();out.gain.value=1;out.connect(dst);fx=ac.createGain();fx.gain.value=.8;fx.connect(out);M=await(await fetch('snd/loops.json?v=4')).json();
-    await Promise.all([...ON.map(r=>get('e_on_'+r)),...OFF.map(r=>get('e_off_'+r)),...BED.map(get),...ONE.map(get),get('music'),get('intro')]);
+    if(preP)await preP;await Promise.all(all());
     engG=ac.createGain();engG.gain.value=0;engF=ac.createBiquadFilter();engF.type='highshelf';engF.frequency.value=2400;engF.gain.value=0;engF.connect(engG).connect(out);
     on=ON.map(r=>Object.assign(loop('e_on_'+r,engF),{b:r}));off=OFF.map(r=>Object.assign(loop('e_off_'+r,engF),{b:r}));for(const n of BED)bed[n]=loop(n,out);
     mus=loop('music',out);musG=mus.g;ready=true;if(wantTop!==null)top();done&&done()}
@@ -31,4 +33,4 @@ function stopTop(t){if(!intS)return;const s=intS,g=intG;intS=intG=null;g.cancelS
 let topT=0;function top(){if(!ready){wantTop=ac?ac.currentTime:0;return}const late=wantTop===null?0:ac.currentTime-wantTop;wantTop=null;stopTop(.02);if(late>B.intro.duration-4){tune(ac.currentTime+.05);return}const g=ac.createGain(),s=ac.createBufferSource();s.buffer=B.intro;g.gain.value=Math.max(mv,.75)*GI;s.connect(g).connect(out);s.start(0,late);topT=ac.currentTime-late;intS=s;intG=g.gain;hush=1e9;to(musG,0,.03)}
 // skipped: fade out and start driving music now. Watched to the end: let the last chord ring first
 function topEnd(skip){wantTop=null;if(!ready)return;if(skip||!intS){stopTop(.12);tune(ac.currentTime+.35)}else tune(ac.currentTime+2.6)}
-return{at:()=>intS&&ac&&ac.state==='running'?Math.max(0,ac.currentTime-topT-(ac.outputLatency||ac.baseLatency||0)):null,load:load_,top,topEnd,engine,cine,world,music,play,get ready(){return ready}}})();
+return{at:()=>intS&&ac&&ac.state==='running'?Math.max(0,ac.currentTime-topT-(ac.outputLatency||ac.baseLatency||0)):null,pre,load:load_,top,topEnd,engine,cine,world,music,play,get ready(){return ready}}})();
