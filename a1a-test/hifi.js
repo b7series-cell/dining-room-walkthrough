@@ -25,7 +25,7 @@ let gear=0,gT=0;function engine(v,thr,skid,live){if(!ready)return false;const gn
 function cine(show,k){if(!ready)return false;rev(1500+k*2900,.8,show?.45:0);return true}
 // x is metres east; the surf gets louder toward A1A. nt is 0 by day and 1 at night
 function world(x,nt,live){if(!ready)return;const s=cl((x+60)/560,0,1);to(bed.ocean.g,(.05+.75*s*s)*(live?1:.6),.5);to(bed.day.g,(1-nt)*.5*(live?1:.5),.8);to(bed.night.g,nt*.55*(live?1:.5),.8)}
-const GI=.62,GL=.34;function music(v){mv=v;if(!ready)return false;if(intG)to(intG,v*GI,.25);to(musG,ac.currentTime<hush?0:v*GL,.25);return true}
+const GI=.62,GL=.25;function music(v){mv=v;if(!ready)return false;if(intG)to(intG,v*GI,.25);to(musG,ac.currentTime<hush?0:v*GL,.25);return true}
 function play(n,v=1,rate=1){if(!ready||!B[n])return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B[n];s.playbackRate.value=rate*(1+(Math.random()-.5)*.05);g.gain.value=v;s.connect(g).connect(fx);s.start();return true}
 // the intro has its own song, cut to the shots. The driving tune starts from the top once it is over
 function tune(at){const g=ac.createGain(),s=ac.createBufferSource();s.buffer=B.music;s.loop=true;s.loopStart=M.music[0];s.loopEnd=M.music[1];g.gain.value=0;s.connect(g).connect(out);s.start(at,M.music[2]??M.music[0]);try{mus.s.stop(at)}catch{}mus={s,g:g.gain};musG=g.gain;hush=at;g.gain.setValueAtTime(0,at);g.gain.setTargetAtTime(mv*GL,at,.05)}
