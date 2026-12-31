@@ -1,5 +1,6 @@
 'use strict';
-/* TV mode (?tv=1): plays the movie, then one whole day of John driving and working by himself, then starts over.
+/* TV mode (?tv=1): plays the movie, then five days of John driving and working by himself, then starts over. ?days=3 changes that.
+   On New Year's Eve it counts down to midnight, Eastern time. ?ny=60 rehearses midnight, 60 seconds from now.
    It presses the same buttons a player would. Nothing is saved, so real games on the same device are never touched. */
 (()=>{
 const $=i=>document.getElementById(i),tv=window.__tv,A=()=>window.__a;
@@ -18,12 +19,51 @@ const has=(l,r)=>l.find(b=>r.test(b.textContent));
 async function again(){if(busy)return;busy=true;loops++;try{await A().replay()}finally{busy=false;t=overT=0;pt=''}}
 function fishing(N,dt){nT+=dt;const n=N.N;if(N.got.length>=2&&!n.f||nT>45){press([...$('pn').querySelectorAll('button')].pop());return}
   if(n.f){N.move(n.x,.09);return}const f=N.F.slice().sort((a,b)=>Math.hypot(a.x-n.x,a.y-n.y)-Math.hypot(b.x-n.x,b.y-n.y))[0];if(!f)return;const dx=f.x+f.d*.03-n.tx,dy=f.y-.02-n.ty,d=Math.hypot(dx,dy)||1,s=Math.min(d,.36*dt);N.move(n.tx+dx/d*s,n.ty+dy/d*s)}
-tv.tick=dt=>{const a=A();if(!a||busy)return;const st=a.st().state;
+// between days John shows off: one upgrade, one new toy, then back to work
+const DAYS=Math.max(1,+(/[?&]days=(\d+)/.exec(location.search)||[])[1]||5);let dayN=1,ph=0,tab=0;
+const btns=()=>[...$('pn').querySelectorAll('button')].filter(b=>!b.disabled);
+function between(dt){const a=A();overT+=dt;const go=t=>{ph=t;overT=0},left=NY.left(),near=left<420&&left>-200;
+  if(ph===0){if(overT<8)return;if(near){dayN++;a.startDay();return}if(dayN>=DAYS){dayN=1;ph=0;again();return}a.garage();go(1)}
+  else if(ph===1){if(overT<3)return;{const l=[...$('pn').querySelectorAll('#list button:not(:disabled)')];press(l[Math.random()*l.length|0])}go(2)}
+  else if(ph===2){if(overT<3)return;press(has(btns(),/^John's toys/));go(3)}
+  else if(ph===3){if(overT>1.6&&!tab){tab=1;const l=[...$('pn').querySelectorAll('.tabs button')];l[(dayN-1)%l.length]?.click()}if(overT<5.5)return;tab=0;press(btns().find(b=>b.closest('.ups')&&!b.classList.contains('got')));go(4)}
+  else if(ph===4){if(overT<7)return;press(btns().filter(b=>!b.closest('.ups')&&!b.closest('.tabs')).pop());go(5)}
+  else if(overT>2.5){dayN++;if(a.SH.on){btns().filter(b=>!b.closest('.ups')&&!b.closest('.tabs')).pop()?.click()}a.startDay()}}
+// nobody is there to help him at a party, so if he ever gets wedged, set him back on the road; if that fails, begin the next day
+let sx=0,sz=0,sT=0,sN=0,stT=0,stS='';function stuck(dt,st){const a=A(),P=a.P;if(st!==stS){stS=st;stT=0}stT+=dt;if(stT>200&&st!=='drive'&&st!=='cine'){stT=0;a.startDay();return}
+  if(st!=='drive')return;if(Math.hypot(P.x-sx,P.z-sz)>8){sx=P.x;sz=P.z;sT=0;sN=0;return}sT+=dt;if(sT>14){sT=0;if(++sN>3){sN=0;a.startDay()}else a.unstick()}}
+document.getElementById('cv').addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),1500));
+/* ---- New Year's Eve ---- */
+const NY=(()=>{const fake=+(/[?&]ny=(\d+)/.exec(location.search)||[])[1]||0,born=Date.now();let off=0,at=fake?born+fake*1000:Date.UTC(2027,0,1,5),last=99,shown=false,t0=0,cx,c,raf=0;
+  // trust the web server's clock over a TV that was set wrong
+  if(!fake)(async()=>{try{const a=Date.now(),r=await fetch('icon.png?t='+a,{method:'HEAD',cache:'no-store'}),b=Date.now(),d=Date.parse(r.headers.get('date'));if(d&&Math.abs(d+500-(a+b)/2)>4000&&!(+r.headers.get('age')>0))off=d+500-(a+b)/2}catch{}})();
+  const now=()=>Date.now()+off,left=()=>(at-now())/1000,st=document.createElement('style');
+  st.textContent=`#nye{position:fixed;left:50%;top:1.6vh;transform:translateX(-50%);z-index:110;text-align:center;color:#fff;text-shadow:0 2px 10px #000c;white-space:nowrap;pointer-events:none;background:#07101f8c;border-radius:1.4vh;padding:.7vh 2vh .9vh}#nye b{display:block;font:400 3.4vh/1.15 Anton,sans-serif;color:#ffd45a;letter-spacing:.03em}#nye span{font:700 2.5vh/1.2 Poppins,sans-serif}#nye i{font:400 5.8vh/1 Anton,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;margin-left:.25em;display:inline-block;min-width:3.9em;text-align:left}
+#nyb{position:fixed;inset:0;z-index:125;pointer-events:none;display:grid;place-items:center;text-align:center;color:#fff;background:#050a1e00;transition:background 1.2s}#nyb.on{background:#050a1e8c}#nyb.yr.on{background:#050a1e66}body:has(#nyb.yr.on) #hud{visibility:hidden}#nyb canvas{position:absolute;inset:0;width:100%;height:100%}#nyb div{position:relative;display:grid;gap:1.5vh}#nyb b{font:400 min(56vh,40vw)/.95 Anton,sans-serif;text-shadow:0 .02em 0 #0a4fb8,0 .08em .3em #000c}#nyb b.hit{animation:nyh .9s cubic-bezier(.2,1.4,.4,1) both}#nyb.yr div{align-self:end;margin-bottom:9vh}#nyb.yr b{font-size:min(21vh,12vw);color:#ffd45a;text-shadow:0 .05em 0 #b3202a,0 .12em .4em #000c}#nyb p{margin:0;font:400 min(9vh,5.4vw)/1.1 Anton,sans-serif}@keyframes nyh{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:none}}`;document.head.append(st);
+  const w=document.createElement('div');w.id='nye';w.hidden=true;const h=document.createElement('b'),sp=document.createElement('span'),d=document.createElement('i');w.append(h,sp,d);const big=document.createElement('div');big.id='nyb';big.hidden=true;c=document.createElement('canvas');const box=document.createElement('div'),bn=document.createElement('b'),bp=document.createElement('p');box.append(bn,bp);big.append(c,box);document.body.append(w,big);
+  const bday=()=>fake||now()>=Date.UTC(2026,11,31,5),two=n=>String(n).padStart(2,'0');
+  /* fireworks */let P=[],R=[],F=[],nx=0,lt=0;const COL=['#ffd45a','#ff5a5a','#5ab8ff','#7dffb0','#ff9ad8','#ffffff','#c79bff'];
+  const boom=(x,y,W)=>{const col=COL[Math.random()*COL.length|0],c2=Math.random()<.4?COL[Math.random()*COL.length|0]:col,n=130,v=W*(.20+.13*Math.random()),ring=Math.random()<.25;for(let i=0;i<n;i++){const a=Math.random()*6.283,q=ring?1:Math.sqrt(Math.random());P.push({x,y,vx:Math.cos(a)*v*q,vy:Math.sin(a)*v*q,l:1,d:.34+.26*Math.random(),c:i%3?col:c2,s:W*.0030})}F.push({x,y,l:1,c:col});const S=A()?.S;if(S&&left()>-75){S.hit?.()}};
+  function draw(t){raf=0;if(big.hidden)return;raf=requestAnimationFrame(draw);const dt=Math.min(.05,(t-lt)/1000||0);lt=t;const W=c.width=Math.min(1280,innerWidth),H=c.height=Math.round(W*innerHeight/innerWidth);cx=cx||c.getContext('2d');if(!shown)return;const age=-left();if(age<118&&(nx-=dt)<=0){nx=age<8?.2:.28+.5*Math.random();R.push({x:W*(.1+.8*Math.random()),y:H,ty:H*(.10+.36*Math.random()),v:H*(.8+.25*Math.random())})}
+    cx.globalCompositeOperation='lighter';for(let i=R.length;i--;){const q=R[i];q.y-=q.v*dt;cx.fillStyle='#ffe9b0';cx.fillRect(q.x-1.2,q.y,2.4,H*.03);if(q.y<=q.ty){R.splice(i,1);boom(q.x,q.y,W)}}
+    for(let i=F.length;i--;){const q=F[i];q.l-=dt*2.2;if(q.l<=0){F.splice(i,1);continue}const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,W*.17);g.addColorStop(0,'#fff');g.addColorStop(.12,q.c);g.addColorStop(1,'#0000');cx.globalAlpha=q.l*q.l*.75;cx.fillStyle=g;cx.fillRect(q.x-W*.17,q.y-W*.17,W*.34,W*.34)}cx.lineCap='round';
+    for(let i=P.length;i--;){const q=P[i];q.l-=dt*q.d;if(q.l<=0){P.splice(i,1);continue}const k=Math.exp(-dt*1.5);q.vx*=k;q.vy=q.vy*k+H*.09*dt;const ox=q.x,oy=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;cx.globalAlpha=Math.min(1,q.l*1.6)*(q.l<.4&&Math.random()<.35?.3:1);cx.strokeStyle=q.c;cx.lineWidth=q.s*(.6+q.l);cx.beginPath();cx.moveTo(ox-q.vx*.075,oy-q.vy*.075);cx.lineTo(q.x,q.y);cx.stroke()}cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+  let lastS='';function tick(st,busy){const l=left(),s=Math.ceil(l),S=A()?.S;
+    // night falls for the countdown, so the fireworks have a dark sky
+    if(l<100&&l>-125&&st==='drive')A().setT(.93);
+    w.hidden=busy&&l>30||st==='load'||st==='ready'||l<=11&&l>-125||l<-4*3600;const k=l>0?s:'n';if(k!==lastS){lastS=k;h.textContent=bday()&&l>0?'Happy Birthday John!':'';h.hidden=!h.textContent;if(l>0){sp.textContent='2027 in';d.hidden=false;d.textContent=s>=3600?Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60):Math.floor(s/60)+':'+two(s%60);d.style.minWidth=s>=36000?'4.1em':s>=3600?'3.6em':'2.4em'}else{h.hidden=false;h.textContent='Happy New Year 2027!';sp.textContent=bday()?'What a birthday, John':'';d.hidden=true}}
+    if(l<=10.99&&l>-125){if(big.hidden){big.hidden=false;void big.offsetWidth;big.className='on';if(!raf)raf=requestAnimationFrame(draw)}
+      if(l>0){if(s!==last){last=s;bn.textContent=s;bp.textContent='';bn.className='';void bn.offsetWidth;bn.className='hit';S?.ding?.()}}
+      else if(!shown){shown=true;nx=0;big.classList.add('yr');bn.textContent='Happy New Year!';bp.textContent='2027. Happy Birthday John!';bn.className='';void bn.offsetWidth;bn.className='hit';S?.cash?.();S?.hit?.()}
+      if(l<-112)big.classList.remove('on')}
+    else if(!big.hidden){big.hidden=true;P=[];R=[];if(fake){shown=false}}}
+  return{left,tick}})();tv.ny=NY;
+tv.tick=dt=>{const a=A();NY.tick(a?a.st().state:'load',busy);if(!a||busy)return;const st=a.st().state;
   tipT+=dt;tip.hidden=a.snd()==='running'||st==='load';tip.style.opacity=tipT%40<14?1:0;
   if(st==='ready'){if($('lgo').hidden===false)$('lgo').click();return}
   if(st==='title'){t+=dt;if(t>.1){t=0;a.tvNew();a.startDay()}return}
   if(st==='pause'){if(!document.hidden)$('pn').querySelector('button')?.click();return}
-  if(st==='over'){overT+=dt;if(overT>9)again();return}overT=0;
+  if(st==='over'){between(dt);return}overT=0;ph=0;stuck(dt,st);
   if(!$('call').hidden){callT+=dt;if(callT>2.6){callT=-9;$('call').querySelector('button').click()}}else callT=0;
   if($('ov').hidden||st!=='panel'){pt='';t=0;nT=0;toy=0;return}
   const n=$('pn'),k=n.querySelector('h2')?.textContent+'|'+n.querySelectorAll('button').length;if(k!==pt){pt=k;t=0}t+=dt;
@@ -45,5 +85,5 @@ tv.cam=dt=>{const a=A(),P=a.P,c=a.cam(),st=a.st().state;ct+=dt;if(st!=='drive'){
   if(ct>6.5||near<60||Math.abs(d)>.5||MAP.hit(x,z,.9)||a.traffic.some(o=>Math.hypot(o.x-x,o.z-z)<3.4)){cut=null;ct=0;c.fov=60;return false}
   c.position.set(x,y,z);c.lookAt(...q);const f=cut.f*(c.aspect<1?1.4:1);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix()}return true};
 let last=0;const run=t0=>{requestAnimationFrame(run);const dt=Math.min(.1,(t0-last)/1000||0);last=t0;if(!window.__hold)try{tv.tick(dt)}catch(e){console.warn('tv',e)}};requestAnimationFrame(run);
-tv.info=()=>({loops,ci,cut:cut&&cut.n});
+tv.info=()=>({loops,dayN,ph,ci,cut:cut&&cut.n});
 })();
