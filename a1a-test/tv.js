@@ -20,14 +20,16 @@ async function again(){if(busy)return;busy=true;loops++;try{await A().replay()}f
 function fishing(N,dt){nT+=dt;const n=N.N;if(N.got.length>=2&&!n.f||nT>45){press([...$('pn').querySelectorAll('button')].pop());return}
   if(n.f){N.move(n.x,.09);return}const f=N.F.slice().sort((a,b)=>Math.hypot(a.x-n.x,a.y-n.y)-Math.hypot(b.x-n.x,b.y-n.y))[0];if(!f)return;const dx=f.x+f.d*.03-n.tx,dy=f.y-.02-n.ty,d=Math.hypot(dx,dy)||1,s=Math.min(d,.36*dt);N.move(n.tx+dx/d*s,n.ty+dy/d*s)}
 // between days John shows off: one upgrade, one new toy, then back to work
-const DAYS=Math.max(1,+(/[?&]days=(\d+)/.exec(location.search)||[])[1]||5);let dayN=1,ph=0,tab=0;
+const DAYS=Math.max(1,+(/[?&]days=(\d+)/.exec(location.search)||[])[1]||5);let dayN=1,ph=0,tab=0,nb=0;
 const btns=()=>[...$('pn').querySelectorAll('button')].filter(b=>!b.disabled);
 function between(dt){const a=A();overT+=dt;const go=t=>{ph=t;overT=0},left=NY.left(),near=left<420&&left>-200;
-  if(ph===0){if(overT<8)return;if(near){dayN++;a.startDay();return}if(dayN>=DAYS){dayN=1;ph=0;again();return}a.garage();go(1)}
+  if(ph===0){if(overT<8)return;if(near){dayN++;a.startDay();return}if(dayN>=DAYS){dayN=1;ph=0;again();return}{const g=a.G();g.cash=Math.max(g.cash,65000)}a.garage();go(1)}
   else if(ph===1){if(overT<3)return;{const l=[...$('pn').querySelectorAll('#list button:not(:disabled)')];press(l[Math.random()*l.length|0])}go(2)}
   else if(ph===2){if(overT<3)return;press(has(btns(),/^John's toys/));go(3)}
-  else if(ph===3){if(overT>1.6&&!tab){tab=1;const l=[...$('pn').querySelectorAll('.tabs button')];l[(dayN-1)%l.length]?.click()}if(overT<5.5)return;tab=0;press(btns().find(b=>b.closest('.ups')&&!b.classList.contains('got')));go(4)}
-  else if(ph===4){if(overT<7)return;press(btns().filter(b=>!b.closest('.ups')&&!b.closest('.tabs')).pop());go(5)}
+  // the toy garage: a different toy every night, up to three new extras, each one shown off
+  else if(ph===3){if(!tab){if(overT>1.6){tab=1;nb=0;overT=0;const l=[...$('pn').querySelectorAll('.tabs button')];l[(dayN-1)%l.length]?.click()}return}
+    if(overT<(nb?5:3.5))return;const l=btns().filter(b=>b.closest('.ups')&&!b.classList.contains('got'));if(nb<3&&l.length){nb++;overT=0;press(l[Math.random()*l.length|0]);return}tab=0;go(4)}
+  else if(ph===4){if(overT<2)return;press(btns().filter(b=>!b.closest('.ups')&&!b.closest('.tabs')).pop());go(5)}
   else if(overT>2.5){dayN++;if(a.SH.on){btns().filter(b=>!b.closest('.ups')&&!b.closest('.tabs')).pop()?.click()}a.startDay()}}
 // nobody is there to help him at a party, so if he ever gets wedged, set him back on the road; if that fails, begin the next day
 let sx=0,sz=0,sT=0,sN=0,stT=0,stS='';function stuck(dt,st){const a=A(),P=a.P;if(st!==stS){stS=st;stT=0}stT+=dt;if(stT>200&&st!=='drive'&&st!=='cine'){stT=0;a.startDay();return}
