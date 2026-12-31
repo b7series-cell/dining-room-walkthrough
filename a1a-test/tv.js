@@ -3,13 +3,15 @@
    It presses the same buttons a player would. Nothing is saved, so real games on the same device are never touched. */
 (()=>{
 const $=i=>document.getElementById(i),tv=window.__tv,A=()=>window.__a;
-const css=document.createElement('style');css.textContent=`html,body{cursor:none}#pads,#pause,#skip,#ld #trn,#lgo{display:none!important}#hud{zoom:var(--z,1)}#pn{zoom:var(--z,1)}#pn button{pointer-events:none}.press{box-shadow:0 0 0 5px #ffd45a!important;transform:scale(1.03)}
+const css=document.createElement('style');css.textContent=`body:not(.stir),body:not(.stir) *{cursor:none!important}body #hud~#fs#fs{left:3vw;right:auto;top:auto;bottom:4vh;width:64px;height:64px;opacity:0;transition:opacity .4s}body.stir #hud~#fs#fs{opacity:1}#fs svg{width:28px;height:28px}#pads,#pause,#skip,#ld #trn,#lgo{display:none!important}#hud{zoom:var(--z,1)}#pn{zoom:var(--z,1)}#pn button{pointer-events:none}.press{box-shadow:0 0 0 5px #ffd45a!important;transform:scale(1.03)}
 #snd{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:120;font:700 clamp(15px,1.7vw,34px)/1.2 Poppins,sans-serif;color:#fff;background:#07101fd0;border-radius:14px;padding:.6em 1.1em;transition:opacity .6s}`;document.head.append(css);
 const fitZ=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(3,Math.min(innerWidth/1180,innerHeight/640))).toFixed(2));addEventListener('resize',fitZ);fitZ();
 // browsers keep a page silent until somebody presses something once
 const tip=document.createElement('div');tip.id='snd';tip.textContent='Press OK or click once for sound and full screen';tip.hidden=true;document.body.append(tip);let tipT=0;
-const wakeUp=()=>{const a=A();if(!a)return;a.audio();const d=document.documentElement;if(!document.fullscreenElement)try{d.requestFullscreen?.()?.catch?.(()=>{})}catch{}};
+let first=true;const wakeUp=e=>{const a=A();if(!a)return;a.audio();if(first&&!e.target.closest?.('#fs')&&!/^f$/i.test(e.key||'')){const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement)try{(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d)?.catch?.(()=>{})}catch{}}first=false};
 addEventListener('pointerup',wakeUp);addEventListener('keydown',wakeUp);
+// the full screen button and the pointer show up when the mouse moves, then get out of the way
+let idle=0;const stir=()=>{document.body.classList.add('stir');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('stir'),3500)};for(const t of['pointermove','pointerdown','keydown'])addEventListener(t,stir);stir();
 let pt='',t=0,pressed=null,nT=0,got=0,callT=0,overT=0,busy=false,loops=0,toy=0;
 const press=b=>{if(!b||pressed)return;b.classList.add('press');pressed=b;setTimeout(()=>{pressed=null;b.classList.remove('press');if(b.isConnected&&!b.disabled)b.click()},tv.fast?0:420)};
 const has=(l,r)=>l.find(b=>r.test(b.textContent));
